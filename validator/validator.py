@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
+
+from __future__ import annotations
+
 import json
 import os
+import re
 import sys
-from typing import List, Literal
+from dataclasses import asdict, dataclass
 from pathlib import Path
-from dataclasses import dataclass, asdict
+from typing import Literal
 
 try:
     from ymmsl import v0_1, v0_2
@@ -18,27 +22,9 @@ else:
     IMPORT_ERROR = None
 
 
-@dataclass
-class Diagnostic:
-    """Structured diagnostic payload emitted by the validator."""
-
-    message: str
-    line: int = 0
-    column: int = 0
-    severity: Literal["error", "warning", "info"] = "error"
-
-
-import re
-
-import re
-from typing import Optional, Tuple
-
-
-import re
-
-
 def append_import_troubleshooting(
-    message: str, configured_path: str | None = None
+    message: str,
+    configured_path: str | None = None,
 ) -> str:
     """Append YMMSL path troubleshooting notes for import-related failures."""
     looks_like_import_issue = (
@@ -69,7 +55,7 @@ def append_import_troubleshooting(
 
 
 def parse_last_line_column(text: str) -> tuple[int, int] | None:
-    matches: list[re.Match[str]] = list(
+    matches = list(
         re.finditer(
             r"line (?P<line>\d+), column (?P<column>\d+)",
             text,
@@ -79,7 +65,7 @@ def parse_last_line_column(text: str) -> tuple[int, int] | None:
     if not matches:
         return None
 
-    match: re.Match[str] = matches[-1]
+    match = matches[-1]
 
     return (
         int(match.group("line")) - 1,
@@ -87,7 +73,61 @@ def parse_last_line_column(text: str) -> tuple[int, int] | None:
     )
 
 
-def validate_file(path: Path) -> List[Diagnostic]:
+@dataclass
+class Diagnostic:
+    """Structured diagnostic payload emitted by the validator."""
+
+    message: str
+    line: int = 0
+    column: int = 0
+    severity: Literal["error", "warning", "info"] = "error"
+
+    @classmethod
+    def from_message(
+        cls,
+        message: str,
+        configured_path: str | None = None,
+    ) -> "Diagnostic":
+        return cls(
+            message=append_import_troubleshooting(
+                message,
+                configured_path,
+            )
+        )
+
+    @classmethod
+    def from_exception(
+        cls,
+        exc: Exception,
+        configured_path: str | None = None,
+    ) -> "Diagnostic":
+        message = append_import_troubleshooting(
+            str(exc),
+            configured_path,
+        )
+
+        return cls(
+            message,
+            *(parse_last_line_column(str(exc)) or (0, 0)),
+        )
+    @classmethod
+    def from_exception_v02(
+        cls,
+        exc: Exception,
+        configured_path: str | None = None,
+    ) -> "Diagnostic":
+        message = append_import_troubleshooting(
+            str(exc),
+            configured_path,
+        )
+
+        return cls(
+            message,
+            *(parse_last_line_column(str(exc)) or (0, 0)),
+        )
+
+
+def validate_file(path: Path) -> list[Diagnostic]:
     """Validate MyDSL content and return JSON-compatible diagnostics."""
     if not path.exists():
         return []
@@ -96,45 +136,33 @@ def validate_file(path: Path) -> List[Diagnostic]:
 
     if ymmsl is None or v0_2 is None or v0_1 is None:
         return [
-            Diagnostic(
-                append_import_troubleshooting(
-                    f"Unable to import ymmsl: {IMPORT_ERROR}", configured_path
-                )
+            Diagnostic.from_message(
+                f"Unable to import ymmsl: {IMPORT_ERROR}",
+                configured_path,
             )
         ]
 
     try:
         conf = ymmsl.load(path)
-    except Exception as e:
-        return [
-            Diagnostic(
-                append_import_troubleshooting(str(e), configured_path),
-                *(parse_last_line_column(str(e)) or (0, 0)),
-            )
-        ]
+    except Exception as exc:
+        return [Diagnostic.from_exception(exc, configured_path)]
+
     if not isinstance(conf, v0_2.Configuration):
         if isinstance(conf, v0_1.PartialConfiguration):
             try:
                 conf.as_configuration().check_consistent()
-            except Exception as e:
-                return [
-                    Diagnostic(
-                        append_import_troubleshooting(str(e), configured_path),
-                        *(parse_last_line_column(str(e)) or (0, 0)),
-                    )
-                ]
+            except Exception as exc:
+                return [Diagnostic.from_exception(exc, configured_path)]
         return []
 
     try:
         v0_2.resolve(v0_2.Reference([]), conf)
         conf.check_consistent()
-    except Exception as e:
-        return [
-            Diagnostic(
-                append_import_troubleshooting(str(e), configured_path),
-                *(parse_last_line_column(str(e)) or (0, 0)),
-            )
-        ]
+    except Exception as exc:
+        
+        
+        return [Diagnostic.from_exception(exc, configured_path)]
+
     return []
 
 
