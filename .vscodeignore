@@ -1,0 +1,10 @@
+**/*.ts
+**/*.map
+.gitignore
+.vscodeignore
+node_modules/**
+src/**
+tsconfig.json
+**/*.log
+**/*.tmp
+**/*.swp

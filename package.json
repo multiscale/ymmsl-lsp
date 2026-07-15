@@ -1,0 +1,82 @@
+{
+    "name": "ymmsl-language-support",
+    "displayName": "YMMSL",
+    "description": "Language support, syntax highlighting, validation, and quick fixes for YMMSL.",
+    "version": "0.0.0",
+    "publisher": "Kristoffer Gustafsson",
+    "engines": {
+        "vscode": "^1.85.0"
+    },
+    "categories": [
+        "Programming Languages"
+    ],
+    "activationEvents": [
+        "onLanguage:ymmsl",
+        "onCommand:ymmsl.setPath",
+        "onCommand:ymmsl.showPath",
+        "onCommand:ymmsl.reloadValidator",
+        "onCommand:ymmsl.showEnvironmentInfo"
+    ],
+    "main": "./out/extension.js",
+    "contributes": {
+        "commands": [
+            {
+                "command": "ymmsl.setPath",
+                "title": "YMMSL: Set YMMSL Path"
+            },
+            {
+                "command": "ymmsl.showPath",
+                "title": "YMMSL: Show YMMSL Path"
+            },
+            {
+                "command": "ymmsl.reloadValidator",
+                "title": "YMMSL: Reload Validator"
+            },
+            {
+                "command": "ymmsl.showEnvironmentInfo",
+                "title": "YMMSL: Show Environment Information"
+            }
+        ],
+        "configuration": {
+            "title": "YMMSL",
+            "properties": {
+                "ymmsl.path": {
+                    "type": "string",
+                    "default": "",
+                    "scope": "resource",
+                    "description": "Search path used when resolving imported YMMSL modules."
+                }
+            }
+        },
+        "languages": [
+            {
+                "id": "ymmsl",
+                "aliases": [
+                    "YMMSL",
+                    "ymmsl"
+                ],
+                "extensions": [
+                    ".ymmsl"
+                ]
+            }
+        ],
+        "grammars": [
+            {
+                "language": "ymmsl",
+                "scopeName": "source.ymmsl",
+                "path": "./syntaxes/ymmsl.tmLanguage.json"
+            }
+        ]
+    },
+    "scripts": {
+        "vscode:prepublish": "npm run compile",
+        "compile": "tsc -p ./",
+        "watch": "tsc -watch -p ./"
+    },
+    "devDependencies": {
+        "@types/node": "^20.11.0",
+        "@types/vscode": "^1.85.0",
+        "@vscode/vsce": "^3.2.1",
+        "typescript": "^5.5.4"
+    }
+}

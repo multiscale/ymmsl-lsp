@@ -1,0 +1,10 @@
+{
+    "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+    "name": "YMMSL",
+    "scopeName": "source.ymmsl",
+    "patterns": [
+        {
+            "include": "source.yaml"
+        }
+    ]
+}
