@@ -7,9 +7,10 @@ from pathlib import Path
 from dataclasses import dataclass, asdict
 
 try:
-    from ymmsl import v0_2
+    from ymmsl import v0_1, v0_2
     import ymmsl
 except Exception as exc:  # pragma: no cover - exercised when dependency is unavailable
+    v0_1 = None
     v0_2 = None
     ymmsl = None
     IMPORT_ERROR = exc
@@ -93,7 +94,7 @@ def validate_file(path: Path) -> List[Diagnostic]:
 
     configured_path = os.environ.get("YMMSL_PATH", "").strip()
 
-    if ymmsl is None or v0_2 is None:
+    if ymmsl is None or v0_2 is None or v0_1 is None:
         return [
             Diagnostic(
                 append_import_troubleshooting(
@@ -112,6 +113,16 @@ def validate_file(path: Path) -> List[Diagnostic]:
             )
         ]
     if not isinstance(conf, v0_2.Configuration):
+        if isinstance(conf, v0_1.PartialConfiguration):
+            try:
+                conf.as_configuration().check_consistent()
+            except Exception as e:
+                return [
+                    Diagnostic(
+                        append_import_troubleshooting(str(e), configured_path),
+                        *(parse_last_line_column(str(e)) or (0, 0)),
+                    )
+                ]
         return []
 
     try:
