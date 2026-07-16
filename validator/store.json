@@ -1,0 +1,322 @@
+[
+  [
+    "KeyError('No port named \"{}\" was found'.format(port_name))",
+    "^No\\ port\\ named\\ \"(?P<port_name>.*?)\"\\ was\\ found$"
+  ],
+  [
+    "RuntimeError('Invalid ports specification: port \"{}\" is specified more than once. Port names must be unique within the component.')",
+    "^Invalid\\ ports\\ specification:\\ port\\ \"\\{\\}\"\\ is\\ specified\\ more\\ than\\ once\\.\\ Port\\ names\\ must\\ be\\ unique\\ within\\ the\\ component\\.$"
+  ],
+  [
+    "ValueError('Component implementation {} contains a subscript, which is not allowed.'.format(self.name))",
+    "^Component\\ implementation\\ (.*?)\\ contains\\ a\\ subscript,\\ which\\ is\\ not\\ allowed\\.$"
+  ],
+  [
+    "ValueError('Senders and receivers in conduits must have a component name, a period, and then a port name and optionally a slot. Reference {} is missing either the component or the port. Did you perhaps type a comma or an underscore instead of a period? It should be \"component.port\"'.format(ref))",
+    "^Senders\\ and\\ receivers\\ in\\ conduits\\ must\\ have\\ a\\ component\\ name,\\ a\\ period,\\ and\\ then\\ a\\ port\\ name\\ and\\ optionally\\ a\\ slot\\.\\ Reference\\ (?P<ref>.*?)\\ is\\ missing\\ either\\ the\\ component\\ or\\ the\\ port\\.\\ Did\\ you\\ perhaps\\ type\\ a\\ comma\\ or\\ an\\ underscore\\ instead\\ of\\ a\\ period\\?\\ It\\ should\\ be\\ \"component\\.port\"$"
+  ],
+  [
+    "RuntimeError('Unknown sending component \"{}\" of {}'.format(scomp, conduit))",
+    "^Unknown\\ sending\\ component\\ \"(?P<scomp>.*?)\"\\ of\\ (?P<conduit>.*?)$"
+  ],
+  [
+    "RuntimeError('Unknown receiving component \"{}\" of {}'.format(rcomp, conduit))",
+    "^Unknown\\ receiving\\ component\\ \"(?P<rcomp>.*?)\"\\ of\\ (?P<conduit>.*?)$"
+  ],
+  [
+    "RuntimeError('Invalid conduit \"{}\": component \"{}\" does not have a sending port \"{}\"'.format(conduit, scomp, sport))",
+    "^Invalid\\ conduit\\ \"(?P<conduit>.*?)\":\\ component\\ \"(?P<scomp>.*?)\"\\ does\\ not\\ have\\ a\\ sending\\ port\\ \"(?P<sport>.*?)\"$"
+  ],
+  [
+    "RuntimeError('Invalid conduit \"{}\": component \"{}\" does not have a receiving port \"{}\"'.format(conduit, rcomp, rport))",
+    "^Invalid\\ conduit\\ \"(?P<conduit>.*?)\":\\ component\\ \"(?P<rcomp>.*?)\"\\ does\\ not\\ have\\ a\\ receiving\\ port\\ \"(?P<rport>.*?)\"$"
+  ],
+  [
+    "RuntimeError('Receiving port \"{}\" is connected by multiple conduits.'.format(conduit.receiver))",
+    "^Receiving\\ port\\ \"(.*?)\"\\ is\\ connected\\ by\\ multiple\\ conduits\\.$"
+  ],
+  [
+    "ValueError('Reference {} contains a subscript that is not at the end, which is not allowed in conduits.'.format(ref))",
+    "^Reference\\ (?P<ref>.*?)\\ contains\\ a\\ subscript\\ that\\ is\\ not\\ at\\ the\\ end,\\ which\\ is\\ not\\ allowed\\ in\\ conduits\\.$"
+  ],
+  [
+    "ValueError('Subscript must be either an int or a slice')",
+    "^Subscript\\ must\\ be\\ either\\ an\\ int\\ or\\ a\\ slice$"
+  ],
+  [
+    "RuntimeError(\"Reference objects are immutable, please don't try to change them.\")",
+    "^Reference\\ objects\\ are\\ immutable,\\ please\\ don't\\ try\\ to\\ change\\ them\\.$"
+  ],
+  [
+    "ValueError('Identifiers must consist only of lower- and uppercase letters, digits and underscores, must start with a letter or an underscore, and must not be empty. \"{}\" is therefore invalid.'.format(self.data))",
+    "^Identifiers\\ must\\ consist\\ only\\ of\\ lower\\-\\ and\\ uppercase\\ letters,\\ digits\\ and\\ underscores,\\ must\\ start\\ with\\ a\\ letter\\ or\\ an\\ underscore,\\ and\\ must\\ not\\ be\\ empty\\.\\ \"(.*?)\"\\ is\\ therefore\\ invalid\\.$"
+  ],
+  [
+    "ValueError('The first part of a Reference must be an Identifier')",
+    "^The\\ first\\ part\\ of\\ a\\ Reference\\ must\\ be\\ an\\ Identifier$"
+  ],
+  [
+    "ValueError(\"Invalid character '{}' encountered in Reference {}\".format(text[cur_op], text))",
+    "^Invalid\\ character\\ '(.*?)'\\ encountered\\ in\\ Reference\\ (?P<text>.*?)$"
+  ],
+  [
+    "ValueError('Missing closing bracket in Reference {}'.format(text))",
+    "^Missing\\ closing\\ bracket\\ in\\ Reference\\ (?P<text>.*?)$"
+  ],
+  [
+    "ValueError(\"Invalid index '{}' in {}, expected an int\".format(text[cur_op + 1:close_bracket], text))",
+    "^Invalid\\ index\\ '(.*?)'\\ in\\ (?P<text>.*?),\\ expected\\ an\\ int$"
+  ],
+  [
+    "ValueError(f'Invalid every {every} in checkpoint range: must be larger than 0.')",
+    "^Invalid\\ every\\ (?P<every>.*?)\\ in\\ checkpoint\\ range:\\ must\\ be\\ larger\\ than\\ 0\\.$"
+  ],
+  [
+    "ValueError(f'Invalid start {start} and stop {stop} incheckpoint range: stop cannot be smaller than start.')",
+    "^Invalid\\ start\\ (?P<start>.*?)\\ and\\ stop\\ (?P<stop>.*?)\\ incheckpoint\\ range:\\ stop\\ cannot\\ be\\ smaller\\ than\\ start\\.$"
+  ],
+  [
+    "ValueError('Model, implementations or resources are missing from the configuration.')",
+    "^Model,\\ implementations\\ or\\ resources\\ are\\ missing\\ from\\ the\\ configuration\\.$"
+  ],
+  [
+    "RuntimeError('Model component {} is missing an implementation'.format(comp))",
+    "^Model\\ component\\ (?P<comp>.*?)\\ is\\ missing\\ an\\ implementation$"
+  ],
+  [
+    "RuntimeError('Model component {} is missing a resource allocation.'.format(comp))",
+    "^Model\\ component\\ (?P<comp>.*?)\\ is\\ missing\\ a\\ resource\\ allocation\\.$"
+  ],
+  [
+    "RuntimeError('Model component {}\\'s implementation does not specify MPI, but mpi_processes are specified in its resources. Please either set \"execution_model\" to an MPI model, or specify a number of threads.'.format(comp))",
+    "^Model\\ component\\ (?P<comp>.*?)'s\\ implementation\\ does\\ not\\ specify\\ MPI,\\ but\\ mpi_processes\\ are\\ specified\\ in\\ its\\ resources\\.\\ Please\\ either\\ set\\ \"execution_model\"\\ to\\ an\\ MPI\\ model,\\ or\\ specify\\ a\\ number\\ of\\ threads\\.$"
+  ],
+  [
+    "RuntimeError('Model component {}\\'s implementation specifies MPI, but threads are specified in its resources. Please either set \"execution_model\" to \"direct\", or specify a number of mpi processes.'.format(comp))",
+    "^Model\\ component\\ (?P<comp>.*?)'s\\ implementation\\ specifies\\ MPI,\\ but\\ threads\\ are\\ specified\\ in\\ its\\ resources\\.\\ Please\\ either\\ set\\ \"execution_model\"\\ to\\ \"direct\",\\ or\\ specify\\ a\\ number\\ of\\ mpi\\ processes\\.$"
+  ],
+  [
+    "yatiml.RecognitionError('Please specify either \"threads\" or \"mpi_processes\".')",
+    "^Please\\ specify\\ either\\ \"threads\"\\ or\\ \"mpi_processes\"\\.$"
+  ],
+  [
+    "RuntimeError(f'In {name}, neither a script nor an executable was given. Please specify either a script, or the other parameters.')",
+    "^In\\ (?P<name>.*?),\\ neither\\ a\\ script\\ nor\\ an\\ executable\\ was\\ given\\.\\ Please\\ specify\\ either\\ a\\ script,\\ or\\ the\\ other\\ parameters\\.$"
+  ],
+  [
+    "RuntimeError(f\"When creating an Implementation, script was specified together with the arguments {', '.join(err_arg)}, which is not supported, as they are supposed to be inside the script if there is one. Please use either a script or the arguments listed above.\")",
+    "^When\\ creating\\ an\\ Implementation,\\ script\\ was\\ specified\\ together\\ with\\ the\\ arguments\\ (.*?),\\ which\\ is\\ not\\ supported,\\ as\\ they\\ are\\ supposed\\ to\\ be\\ inside\\ the\\ script\\ if\\ there\\ is\\ one\\.\\ Please\\ use\\ either\\ a\\ script\\ or\\ the\\ arguments\\ listed\\ above\\.$"
+  ],
+  [
+    "TypeError(f'Unsupported document type {cur_type}')",
+    "^Unsupported\\ document\\ type\\ (?P<cur_type>.*?)$"
+  ],
+  [
+    "ValueError(f'Unsupported to_type {to_type}')",
+    "^Unsupported\\ to_type\\ (?P<to_type>.*?)$"
+  ],
+  [
+    "DowngradeError('The requested version is not supported. Are you trying to downgrade?')",
+    "^The\\ requested\\ version\\ is\\ not\\ supported\\.\\ Are\\ you\\ trying\\ to\\ downgrade\\?$"
+  ],
+  [
+    "ValueError('Component implementation {} contains a subscript, which is not allowed.'.format(self.name))",
+    "^Component\\ implementation\\ (.*?)\\ contains\\ a\\ subscript,\\ which\\ is\\ not\\ allowed\\.$"
+  ],
+  [
+    "RuntimeError(f'In {name}, neither a script nor an executable was given. Please specify either a script, or the other parameters.')",
+    "^In\\ (?P<name>.*?),\\ neither\\ a\\ script\\ nor\\ an\\ executable\\ was\\ given\\.\\ Please\\ specify\\ either\\ a\\ script,\\ or\\ the\\ other\\ parameters\\.$"
+  ],
+  [
+    "RuntimeError(f\"When creating a Program, script was specified together with arguments {', '.join(err_arg)}, which is not supported, as they are supposed to be inside the script if there is one. Please use either a script or the arguments listed above.\")",
+    "^When\\ creating\\ a\\ Program,\\ script\\ was\\ specified\\ together\\ with\\ arguments\\ (.*?),\\ which\\ is\\ not\\ supported,\\ as\\ they\\ are\\ supposed\\ to\\ be\\ inside\\ the\\ script\\ if\\ there\\ is\\ one\\.\\ Please\\ use\\ either\\ a\\ script\\ or\\ the\\ arguments\\ listed\\ above\\.$"
+  ],
+  [
+    "ValueError('Senders and receivers in conduits must have either a port name, or a component name, a period, and then a port name.')",
+    "^Senders\\ and\\ receivers\\ in\\ conduits\\ must\\ have\\ either\\ a\\ port\\ name,\\ or\\ a\\ component\\ name,\\ a\\ period,\\ and\\ then\\ a\\ port\\ name\\.$"
+  ],
+  [
+    "ValueError('Cannot specify filters both in receiver and in filters')",
+    "^Cannot\\ specify\\ filters\\ both\\ in\\ receiver\\ and\\ in\\ filters$"
+  ],
+  [
+    "ValueError(f'Reference {ref} contains a subscript, which is not allowed in conduits.')",
+    "^Reference\\ (?P<ref>.*?)\\ contains\\ a\\ subscript,\\ which\\ is\\ not\\ allowed\\ in\\ conduits\\.$"
+  ],
+  [
+    "ValueError(f'There are {num_conflicts + 1} components named {c1.name}.')",
+    "^There\\ are\\ (.*?)\\ components\\ named\\ (.*?)\\.$"
+  ],
+  [
+    "RuntimeError(f'Invalid conduit filter \"{f}\"')",
+    "^Invalid\\ conduit\\ filter\\ \"(?P<f>.*?)\"$"
+  ],
+  [
+    "TypeError(f'Entrypoint {entrypoint.value} is not a string')",
+    "^Entrypoint\\ (.*?)\\ is\\ not\\ a\\ string$"
+  ],
+  [
+    "RuntimeError(ctx.trace() + f'    Unknown model \"{base_model_name}\" in custom_implementations \"{key}: {value}\". {impl_hint_msg(base_model_name)}')",
+    "^(.*?)\\ \\ \\ \\ Unknown\\ model\\ \"(?P<base_model_name>.*?)\"\\ in\\ custom_implementations\\ \"(?P<key>.*?):\\ (?P<value>.*?)\"\\.\\ (.*?)$"
+  ],
+  [
+    "RuntimeError(ctx.trace() + f'    Unknown implementation \"{value}\" in custom_implementations \"{key}: {value}\". {impl_hint_msg(value)}')",
+    "^(.*?)\\ \\ \\ \\ Unknown\\ implementation\\ \"(?P<value>.*?)\"\\ in\\ custom_implementations\\ \"(?P<key>.*?):\\ (?P=value)\"\\.\\ (.*?)$"
+  ],
+  [
+    "RuntimeError(ctx.trace() + f'    In custom_implementations \"{key}: {value}\": [i] instance selectors are invalid in custom_implementations.')",
+    "^(.*?)\\ \\ \\ \\ In\\ custom_implementations\\ \"(?P<key>.*?):\\ (?P<value>.*?)\":\\ \\[i\\]\\ instance\\ selectors\\ are\\ invalid\\ in\\ custom_implementations\\.$"
+  ],
+  [
+    "RuntimeError(ctx.trace() + f'    In custom_implementations \"{key}: {value}\": {base_model_name + path[:-1]} is implemented by {m.name}, which does not have a component named {path[-1]}. ' + impl_hint_msg(Reference([path[-1]]), [str(k) for k in m.components.keys()]))",
+    "^(.*?)\\ \\ \\ \\ In\\ custom_implementations\\ \"(?P<key>.*?):\\ (?P<value>.*?)\":\\ (.*?)\\ is\\ implemented\\ by\\ (.*?),\\ which\\ does\\ not\\ have\\ a\\ component\\ named\\ (.*?)\\.\\ (.*?)$"
+  ],
+  [
+    "RuntimeError(msg)",
+    "^(.*?)$"
+  ],
+  [
+    "RuntimeError(f\"Error while loading the entrypoint '{entrypoint.value}' (from {(entrypoint.dist.name if entrypoint.dist else '<unknown>')})\")",
+    "^Error\\ while\\ loading\\ the\\ entrypoint\\ '(.*?)'\\ \\(from\\ (.*?)\\)$"
+  ],
+  [
+    "RuntimeError(msg)",
+    "^(.*?)$"
+  ],
+  [
+    "RuntimeError(ctx.trace() + f'    Invalid path in custom_implementations \"{key}\". Only component names are allowed here.')",
+    "^(.*?)\\ \\ \\ \\ Invalid\\ path\\ in\\ custom_implementations\\ \"(?P<key>.*?)\"\\.\\ Only\\ component\\ names\\ are\\ allowed\\ here\\.$"
+  ],
+  [
+    "RuntimeError(ctx.trace() + f'    In custom_implementations {key}: {value}: {{base_model_name + path[:i]}} is implemented by {{m.name}}, which does not have a component named {str(component)}.')",
+    "^(.*?)\\ \\ \\ \\ In\\ custom_implementations\\ (?P<key>.*?):\\ (?P<value>.*?):\\ \\{base_model_name\\ \\+\\ path\\[:i\\]\\}\\ is\\ implemented\\ by\\ \\{m\\.name\\},\\ which\\ does\\ not\\ have\\ a\\ component\\ named\\ (.*?)\\.$"
+  ],
+  [
+    "RuntimeError(ctx.trace() + f'    In custom_implementations \"{key}: {value}\": {base_model_name + path[:i + 1]} has implementation {orig_impl}, which does not have a component named {path[i + 1]} in it.')",
+    "^(.*?)\\ \\ \\ \\ In\\ custom_implementations\\ \"(?P<key>.*?):\\ (?P<value>.*?)\":\\ (.*?)\\ has\\ implementation\\ (?P<orig_impl>.*?),\\ which\\ does\\ not\\ have\\ a\\ component\\ named\\ (.*?)\\ in\\ it\\.$"
+  ],
+  [
+    "RuntimeError(msg)",
+    "^(.*?)$"
+  ],
+  [
+    "RuntimeError(msg)",
+    "^(.*?)$"
+  ],
+  [
+    "ValueError('Cannot concatenate an absolute Timeline onto another one')",
+    "^Cannot\\ concatenate\\ an\\ absolute\\ Timeline\\ onto\\ another\\ one$"
+  ],
+  [
+    "ValueError('Both a list of ports and per-operator ports were given. Please use either, not both.')",
+    "^Both\\ a\\ list\\ of\\ ports\\ and\\ per\\-operator\\ ports\\ were\\ given\\.\\ Please\\ use\\ either,\\ not\\ both\\.$"
+  ],
+  [
+    "RuntimeError(f'Invalid ports specification: port \"{name}\" is specified more than once. Port names must be unique within the object they are on.')",
+    "^Invalid\\ ports\\ specification:\\ port\\ \"(?P<name>.*?)\"\\ is\\ specified\\ more\\ than\\ once\\.\\ Port\\ names\\ must\\ be\\ unique\\ within\\ the\\ object\\ they\\ are\\ on\\.$"
+  ],
+  [
+    "RuntimeError(f'Invalid operator \"{tl_tag}\". Please use f_init, o_i, s, or o_f, or prepend a + to the timeline name.')",
+    "^Invalid\\ operator\\ \"(?P<tl_tag>.*?)\"\\.\\ Please\\ use\\ f_init,\\ o_i,\\ s,\\ or\\ o_f,\\ or\\ prepend\\ a\\ \\+\\ to\\ the\\ timeline\\ name\\.$"
+  ],
+  [
+    "RuntimeError(f\"Found additional keys {','.join(additional_keys)} under timeline {tl_tag}. Only o_i and s can be specified here.\")",
+    "^Found\\ additional\\ keys\\ (.*?)\\ under\\ timeline\\ (?P<tl_tag>.*?)\\.\\ Only\\ o_i\\ and\\ s\\ can\\ be\\ specified\\ here\\.$"
+  ],
+  [
+    "ValueError(f'Port name \"{name}\" is not a valid identifier. {e}')",
+    "^Port\\ name\\ \"(?P<name>.*?)\"\\ is\\ not\\ a\\ valid\\ identifier\\.\\ (?P<e>.*?)$"
+  ],
+  [
+    "yatiml.SeasoningError('Invalid setting type')",
+    "^Invalid\\ setting\\ type$"
+  ],
+  [
+    "RuntimeError(f'Empty description for setting {name}')",
+    "^Empty\\ description\\ for\\ setting\\ (?P<name>.*?)$"
+  ],
+  [
+    "ValueError(f'Invalid setting type [] for \"{name}\"')",
+    "^Invalid\\ setting\\ type\\ \\[\\]\\ for\\ \"(?P<name>.*?)\"$"
+  ],
+  [
+    "ValueError(f'The description of \"{name}\" gives a type, rather than a description')",
+    "^The\\ description\\ of\\ \"(?P<name>.*?)\"\\ gives\\ a\\ type,\\ rather\\ than\\ a\\ description$"
+  ],
+  [
+    "ValueError(f'Invalid setting type [[]] for \"{name}\"')",
+    "^Invalid\\ setting\\ type\\ \\[\\[\\]\\]\\ for\\ \"(?P<name>.*?)\"$"
+  ],
+  [
+    "ValueError(f'Neither a type nor a description was given for \"{name}\"')",
+    "^Neither\\ a\\ type\\ nor\\ a\\ description\\ was\\ given\\ for\\ \"(?P<name>.*?)\"$"
+  ],
+  [
+    "yatiml.SeasoningError('Invalid setting type')",
+    "^Invalid\\ setting\\ type$"
+  ],
+  [
+    "ValueError(f'Neither a type nor a description was given for \"{name}\"')",
+    "^Neither\\ a\\ type\\ nor\\ a\\ description\\ was\\ given\\ for\\ \"(?P<name>.*?)\"$"
+  ],
+  [
+    "ValueError(f'''If type is not given, then description must start with the setting's type, which is not the case for \"{name}\"''')",
+    "^If\\ type\\ is\\ not\\ given,\\ then\\ description\\ must\\ start\\ with\\ the\\ setting's\\ type,\\ which\\ is\\ not\\ the\\ case\\ for\\ \"(?P<name>.*?)\"$"
+  ],
+  [
+    "RuntimeError(f'Multiple models were found in this configuration that are not used as implementations:\\n\\n- {models}')",
+    "^Multiple\\ models\\ were\\ found\\ in\\ this\\ configuration\\ that\\ are\\ not\\ used\\ as\\ implementations:\\\n\\\n\\-\\ (?P<models>.*?)$"
+  ],
+  [
+    "RuntimeError('Multiple ymmsl files containing models specified. Please use the import functionality instead.')",
+    "^Multiple\\ ymmsl\\ files\\ containing\\ models\\ specified\\.\\ Please\\ use\\ the\\ import\\ functionality\\ instead\\.$"
+  ],
+  [
+    "RuntimeError(f\"Multiple programs with the same name were found. Please ensure that all programs have a unique name. The duplicate names were: {', '.join(map(str, overlap))}.\")",
+    "^Multiple\\ programs\\ with\\ the\\ same\\ name\\ were\\ found\\.\\ Please\\ ensure\\ that\\ all\\ programs\\ have\\ a\\ unique\\ name\\.\\ The\\ duplicate\\ names\\ were:\\ (.*?)\\.$"
+  ],
+  [
+    "RuntimeError('The configuration is internally inconsistent. The following problems were found:\\n- ' + '\\n- '.join(errors))",
+    "^The\\ configuration\\ is\\ internally\\ inconsistent\\.\\ The\\ following\\ problems\\ were\\ found:\\\n\\-\\ (.*?)$"
+  ],
+  [
+    "RuntimeError('No model was found in this configuration.')",
+    "^No\\ model\\ was\\ found\\ in\\ this\\ configuration\\.$"
+  ],
+  [
+    "RuntimeError(f'The selected model \"{selected_model}\" could not be found in this configuration. The following models are present:\\n- {models}')",
+    "^The\\ selected\\ model\\ \"(?P<selected_model>.*?)\"\\ could\\ not\\ be\\ found\\ in\\ this\\ configuration\\.\\ The\\ following\\ models\\ are\\ present:\\\n\\-\\ (?P<models>.*?)$"
+  ],
+  [
+    "ValueError(f'Found two {typs} that are both named \"{impl.name}\"')",
+    "^Found\\ two\\ (?P<typs>.*?)\\ that\\ are\\ both\\ named\\ \"(.*?)\"$"
+  ],
+  [
+    "RuntimeError(msg)",
+    "^(.*?)$"
+  ],
+  [
+    "RuntimeError(f'Import statement \"{text}\" does not start with \"from\".\\n' + help_text)",
+    "^Import\\ statement\\ \"(?P<text>.*?)\"\\ does\\ not\\ start\\ with\\ \"from\"\\.\\\n(.*?)$"
+  ],
+  [
+    "RuntimeError(f'Import statement \"{text}\" does not have \"import\" part.\\n' + help_text)",
+    "^Import\\ statement\\ \"(?P<text>.*?)\"\\ does\\ not\\ have\\ \"import\"\\ part\\.\\\n(.*?)$"
+  ],
+  [
+    "RuntimeError(f'Import statement \"{text}\" does not specify which kind of thing to import.\\n' + help_text)",
+    "^Import\\ statement\\ \"(?P<text>.*?)\"\\ does\\ not\\ specify\\ which\\ kind\\ of\\ thing\\ to\\ import\\.\\\n(.*?)$"
+  ],
+  [
+    "RuntimeError(f'Import statement \"{text}\" does not specify the name of the thing to import.\\n' + help_text)",
+    "^Import\\ statement\\ \"(?P<text>.*?)\"\\ does\\ not\\ specify\\ the\\ name\\ of\\ the\\ thing\\ to\\ import\\.\\\n(.*?)$"
+  ],
+  [
+    "RuntimeError(f'Extra text found at end of import statement \"{text}\".\\n' + help_text)",
+    "^Extra\\ text\\ found\\ at\\ end\\ of\\ import\\ statement\\ \"(?P<text>.*?)\"\\.\\\n(.*?)$"
+  ],
+  [
+    "ValueError(f'{kind} is not a valid kind of object to import. Try \"implementation\" instead to import a program or a model.')",
+    "^(?P<kind>.*?)\\ is\\ not\\ a\\ valid\\ kind\\ of\\ object\\ to\\ import\\.\\ Try\\ \"implementation\"\\ instead\\ to\\ import\\ a\\ program\\ or\\ a\\ model\\.$"
+  ]
+]
