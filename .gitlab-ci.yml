@@ -4,7 +4,7 @@ stages:
 
 test_extension_linux:
   stage: test
-  image: node:22
+  image: mcr.microsoft.com/playwright:v1.54.0-noble
 
   script:
     - npm ci
