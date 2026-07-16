@@ -7,14 +7,21 @@ build_vsix:
   image: node:22
 
   script:
-    - rm -f *.vsix
+    - VERSION=$(node -p "require('./package.json').version")
+    - echo "VERSION=$VERSION" > build.env
+    - echo "VSIX_FILE=ymmsl-language-support-$VERSION.vsix" >> build.env
+
     - npm ci
     - npm run compile
     - npx vsce package
 
+    - ls -lah *.vsix
+
   artifacts:
     paths:
       - "*.vsix"
+    reports:
+      dotenv: build.env
 
   only:
     - main
@@ -24,16 +31,21 @@ release_latest:
   stage: release
   image: registry.gitlab.com/gitlab-org/release-cli:latest
 
-  dependencies:
-    - build_vsix
+  needs:
+    - job: build_vsix
+      artifacts: true
 
   script:
-    - echo "Publishing release"
+    - echo "Creating release for $VSIX_FILE"
 
   release:
     tag_name: "latest"
     name: "Latest YMMSL Extension"
-    description: "Automatically generated release from main."
+    description: "Automatically generated release from the latest successful pipeline."
+    assets:
+      links:
+        - name: "YMMSL VSIX"
+          url: "${CI_PROJECT_URL}/-/jobs/artifacts/${CI_COMMIT_REF_NAME}/raw/${VSIX_FILE}?job=build_vsix"
 
   only:
     - main
