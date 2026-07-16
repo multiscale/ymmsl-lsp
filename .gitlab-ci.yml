@@ -7,9 +7,12 @@ test_extension_linux:
   image: mcr.microsoft.com/playwright:v1.54.0-noble
 
   script:
+    - apt-get update
+    - apt-get install -y python3-pip python3-venv
     - npm ci
     - npm run compile
     - xvfb-run -a npm run test:e2e
+
 
 test_extension_windows:
   stage: test
