@@ -92,6 +92,15 @@ suite('YMMSL Smoke Test', () => {
             ['-m', 'pip', 'list'],
             { encoding: 'utf8' }
         );
+        const pipList = spawnSync(
+            python,
+            ['-m', 'pip', 'list'],
+            { encoding: 'utf8' }
+        );
+
+        console.log('pip list:');
+        console.log(pipList.stdout);
+        console.log(pipList.stderr);
 
         console.log(siteCheck.stdout);
         const result = spawnSync(

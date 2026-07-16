@@ -191,18 +191,72 @@ async function ensurePythonEnvironment(): Promise<string> {
         log(`ymmsl import check failed in virtual environment: ${detail}`);
 
         try {
-            await runCommand(venvPython, ['-m', 'pip', 'install', '--upgrade', 'pip', 'ymmsl'], workspaceRoot);
+            log('Installing ymmsl into virtual environment...');
+
+            const installOutput = await runCommand(
+                venvPython,
+                ['-m', 'pip', 'install', '--upgrade', 'pip', 'ymmsl'],
+                workspaceRoot
+            );
+
+            log(`pip install output:\n${installOutput}`);
+
+            const pipList = await runCommand(
+                venvPython,
+                ['-m', 'pip', 'list'],
+                workspaceRoot
+            );
+
+            log(`pip list after install:\n${pipList}`);
+
+            try {
+                await runCommand(
+                    venvPython,
+                    ['-c', 'import ymmsl; print(ymmsl.__file__)'],
+                    workspaceRoot
+                );
+
+                log('ymmsl import verification succeeded');
+            } catch (verifyError) {
+                const verifyDetail =
+                    verifyError instanceof Error
+                        ? verifyError.message
+                        : String(verifyError);
+
+                log(`ymmsl import verification failed: ${verifyDetail}`);
+            }
+
             pythonExecutable = venvPython;
             pythonExecutableArgs = [];
             return pythonExecutable;
+
         } catch (installError) {
-            const installDetail = installError instanceof Error ? installError.message : String(installError);
+            const installDetail =
+                installError instanceof Error
+                    ? installError.message
+                    : String(installError);
+
+            log(`Failed to install ymmsl: ${installDetail}`);
+
+            try {
+                const pipList = await runCommand(
+                    venvPython,
+                    ['-m', 'pip', 'list'],
+                    workspaceRoot
+                );
+
+                log(`pip list after failed install:\n${pipList}`);
+            } catch {
+                log('Unable to retrieve pip list');
+            }
+
             pythonExecutable = venvPython;
             pythonExecutableArgs = [];
-            log(`Failed to install ymmsl in the workspace virtual environment: ${installDetail}`);
+
             void vscode.window.showWarningMessage(
                 `Unable to install ymmsl in the workspace virtual environment: ${installDetail}`
             );
+
             return pythonExecutable;
         }
     }
