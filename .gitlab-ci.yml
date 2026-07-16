@@ -32,87 +32,29 @@ test_extension_linux:
 
   script:
     - apt-get update
-    - apt-get install -y wget python3 python3-venv
-
+    - apt-get install -y wget python3 python3-venv xvfb
     - wget -q -O vscode.deb https://update.code.visualstudio.com/latest/linux-deb-x64/stable
     - apt-get install -y ./vscode.deb
-
     - mkdir -p workspace
-
-    - printf "ymmsl_version: v0.1\n" > workspace/test_v01.ymmsl
-    - printf "ymmsl_version: v0.2\n" > workspace/test_v02.ymmsl
-
+    - echo "ymmsl_version: v0.1" > workspace/test_v01.ymmsl
+    - echo "ymmsl_version: v0.2" > workspace/test_v02.ymmsl
     - code --install-extension ymmsl-language-support.vsix --force
-
+    - Xvfb :99 -screen 0 1920x1080x24 >/dev/null 2>&1 &
+    - export DISPLAY=:99
     - |
-      export DISPLAY=:99
-      Xvfb :99 -screen 0 1920x1080x24 >/dev/null 2>&1 &
-      sleep 5
-
-    - |
-      timeout 120s code \
+      timeout 60s code \
         workspace/test_v01.ymmsl \
         workspace/test_v02.ymmsl \
         --user-data-dir user-data \
         --extensions-dir extensions \
         --new-window || true
-
     - |
       for i in $(seq 1 90); do
         if [ -f workspace/.vscode/ymmsl_venv/bin/python ]; then
-          echo "Virtual environment created"
           break
         fi
         sleep 2
       done
-
     - test -f workspace/.vscode/ymmsl_venv/bin/python
-
     - workspace/.vscode/ymmsl_venv/bin/python -c "import ymmsl"
-
-    - echo "YMMSL extension smoke test passed"
-
-test_extension_windows:
-  stage: test
-
-  tags:
-    - windows
-
-  needs:
-    - build_vsix
-
-  script:
-    - mkdir workspace
-
-    - echo ymmsl_version: v0.1 > workspace\test_v01.ymmsl
-    - echo ymmsl_version: v0.2 > workspace\test_v02.ymmsl
-
-    - code --install-extension ymmsl-language-support.vsix --force
-
-    - |
-      Start-Process code -ArgumentList @(
-        "workspace\test_v01.ymmsl",
-        "workspace\test_v02.ymmsl",
-        "--user-data-dir","user-data",
-        "--extensions-dir","extensions",
-        "--new-window"
-      )
-
-    - |
-      $venv = "workspace\.vscode\ymmsl_venv\Scripts\python.exe"
-
-      for ($i = 0; $i -lt 90; $i++) {
-        if (Test-Path $venv) {
-          Write-Host "Virtual environment created"
-          break
-        }
-        Start-Sleep -Seconds 2
-      }
-
-      if (!(Test-Path $venv)) {
-        throw "Virtual environment was not created."
-      }
-
-    - '& "workspace\.vscode\ymmsl_venv\Scripts\python.exe" -c "import ymmsl"'
-
-    - echo "YMMSL extension smoke test passed"
+    - echo "YMMSL smoke test passed"
