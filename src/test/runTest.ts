@@ -11,11 +11,13 @@ async function main(): Promise<void> {
 
     await runTests({
         extensionDevelopmentPath: path.resolve(__dirname, '../..'),
-        extensionTestsPath: path.resolve(
-            __dirname,
-            './suite/index'
-        ),
-        launchArgs: [workspace]
+        extensionTestsPath: path.resolve(__dirname, './suite/index'),
+        launchArgs: [
+            workspace,
+            '--disable-gpu',
+            '--disable-dev-shm-usage',
+            '--no-sandbox'
+        ]
     });
 }
 
