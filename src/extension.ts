@@ -180,6 +180,21 @@ async function ensurePythonEnvironment(): Promise<string> {
             return pythonExecutable;
         }
     }
+    try {
+        await runCommand(
+            venvPython,
+            ['-m', 'pip', '--version'],
+            workspaceRoot
+        );
+    } catch {
+        log('pip missing from venv, attempting ensurepip');
+
+        await runCommand(
+            venvPython,
+            ['-m', 'ensurepip', '--upgrade'],
+            workspaceRoot
+        );
+    }
 
     try {
         await runCommand(venvPython, ['-c', 'import ymmsl'], workspaceRoot);

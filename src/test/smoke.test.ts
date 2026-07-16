@@ -97,7 +97,11 @@ suite('YMMSL Smoke Test', () => {
             ['-m', 'pip', 'list'],
             { encoding: 'utf8' }
         );
-
+        assert.strictEqual(
+            pipList.status,
+            0,
+            `pip unavailable\n${pipList.stderr}`
+        );
         console.log('pip list:');
         console.log(pipList.stdout);
         console.log(pipList.stderr);
