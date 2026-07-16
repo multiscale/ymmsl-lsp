@@ -1,5 +1,6 @@
 {
     "name": "ymmsl-language-support",
+    "repository": "https://gitlab.eufus.psnc.pl/g2kgustaff/ymmsl_ls",
     "displayName": "YMMSL",
     "description": "Language support, syntax highlighting, validation, and quick fixes for YMMSL.",
     "version": "0.0.0",
@@ -50,6 +51,12 @@
                     "default": "",
                     "scope": "resource",
                     "description": "Search path used when resolving imported YMMSL modules."
+                },
+                "ymmsl.pythonPath": {
+                    "type": "string",
+                    "default": "",
+                    "scope": "resource",
+                    "description": "Optional Python interpreter path or command used to create the YMMSL validator environment."
                 }
             }
         },

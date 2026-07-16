@@ -10,7 +10,11 @@ const VALIDATOR_SCRIPT = path.join(__dirname, '..', 'validator', 'validator.py')
 let diagnosticCollection: vscode.DiagnosticCollection;
 let outputChannel: vscode.OutputChannel;
 let pythonExecutable = 'python';
+let pythonExecutableArgs: string[] = [];
 let activeValidationCount = 0;
+// The local virtual environment directory structure configuration
+const VENV_SUBDIR = '.vscode';
+const VENV_NAME = 'ymmsl_venv';
 
 // Return true for YMMSL documents, including files that use the .ymmsl extension.
 function isYmmslDocument(document: vscode.TextDocument): boolean {
@@ -21,10 +25,19 @@ function getWorkspaceRoot(): string | undefined {
     return vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
 }
 
+function log(message: string): void {
+    outputChannel?.appendLine(`[YMMSL] ${message}`);
+}
+
 function getVenvPythonPath(workspaceRoot: string): string {
-    return process.platform === 'win32'
-        ? path.join(workspaceRoot, '.venv', 'Scripts', 'python.exe')
-        : path.join(workspaceRoot, '.venv', 'bin', 'python');
+    const binDir = process.platform === 'win32' ? 'Scripts' : 'bin';
+    const exeName = process.platform === 'win32' ? 'python.exe' : 'python';
+
+    return path.join(workspaceRoot, VENV_SUBDIR, VENV_NAME, binDir, exeName);
+}
+
+function getConfiguredPythonPath(): string {
+    return (vscode.workspace.getConfiguration('ymmsl').get<string>('pythonPath') ?? '').trim();
 }
 
 function getConfiguredYmmslPath(): string {
@@ -53,62 +66,147 @@ function revalidateOpenYmmslDocuments(): void {
     });
 }
 
-async function runCommand(command: string, args: string[], cwd: string): Promise<void> {
-    await new Promise<void>((resolve, reject) => {
+async function runCommand(command: string, args: string[], cwd: string): Promise<string> {
+    return await new Promise<string>((resolve, reject) => {
         const child = spawn(command, args, { cwd, stdio: 'pipe' });
+        let stdout = '';
         let stderr = '';
+
+        child.stdout.on('data', (chunk: Buffer) => {
+            stdout += chunk.toString();
+        });
 
         child.stderr.on('data', (chunk: Buffer) => {
             stderr += chunk.toString();
         });
 
-        child.on('error', reject);
+        child.on('error', (error: Error) => {
+            reject(error);
+        });
+
         child.on('close', (code: number | null) => {
             if (code === 0) {
-                resolve();
+                resolve(stdout.trim());
             } else {
-                reject(new Error(stderr.trim() || `Command failed: ${command} ${args.join(' ')}`));
+                reject(new Error(stderr.trim() || stdout.trim() || `Command failed: ${command} ${args.join(' ')}`));
             }
         });
     });
+}
+
+function getPythonCommandCandidates(): Array<{ command: string; args: string[]; label: string }> {
+    const configuredPath = getConfiguredPythonPath();
+    const candidates: Array<{ command: string; args: string[]; label: string }> = [];
+
+    if (configuredPath) {
+        candidates.push({ command: configuredPath, args: [], label: configuredPath });
+    }
+
+    if (process.platform === 'win32') {
+        candidates.push({ command: 'py', args: ['-3'], label: 'py -3' });
+        candidates.push({ command: 'python', args: [], label: 'python' });
+        candidates.push({ command: 'python3', args: [], label: 'python3' });
+    } else {
+        candidates.push({ command: 'python3', args: [], label: 'python3' });
+        candidates.push({ command: 'python', args: [], label: 'python' });
+    }
+
+    return candidates;
 }
 
 async function ensurePythonEnvironment(): Promise<string> {
     const workspaceRoot = getWorkspaceRoot();
     if (!workspaceRoot) {
         pythonExecutable = 'python';
+        pythonExecutableArgs = [];
         return pythonExecutable;
     }
 
-    const venvRoot = path.join(workspaceRoot, '.venv');
+    // Centrally resolved paths using our constants
+    const venvRelativePath = path.join(VENV_SUBDIR, VENV_NAME);
+    const venvRoot = path.join(workspaceRoot, venvRelativePath);
     const venvPython = getVenvPythonPath(workspaceRoot);
+    const candidates = getPythonCommandCandidates();
+
+    let resolvedInterpreter: { command: string; args: string[]; label: string } | undefined;
+    const failures: string[] = [];
+
+    for (const candidate of candidates) {
+        const probeArgs = [...candidate.args, '-c', 'import sys; print(sys.executable)'];
+        log(`Trying Python interpreter: ${candidate.label}`);
+
+        try {
+            await runCommand(candidate.command, probeArgs, workspaceRoot);
+            resolvedInterpreter = candidate;
+            break;
+        } catch (error) {
+            const detail = error instanceof Error ? error.message : String(error);
+            failures.push(`${candidate.label}: ${detail}`);
+            log(`Python probe failed for ${candidate.label}: ${detail}`);
+        }
+    }
+
+    if (!resolvedInterpreter) {
+        const detail = failures.join(' | ');
+        pythonExecutable = 'python';
+        pythonExecutableArgs = [];
+        log(`Unable to find a working Python interpreter. ${detail}`);
+        void vscode.window.showWarningMessage(
+            `Unable to find a working Python interpreter for YMMSL. Install Python or set "ymmsl.pythonPath". Details: ${detail}`
+        );
+        return pythonExecutable;
+    }
+
+    log(`Using Python interpreter: ${resolvedInterpreter.label}`);
 
     try {
-        await fs.access(venvRoot);
+        await fs.access(venvPython);
+        log(`Using existing virtual environment at ${venvRoot}`);
     } catch {
-        await runCommand('python', ['-m', 'venv', '.venv'], workspaceRoot);
+        log(`Creating virtual environment at ${venvRoot} using ${resolvedInterpreter.label}`);
+
+        try {
+            // Uses the dynamically built relative path variable
+            await runCommand(resolvedInterpreter.command, [...resolvedInterpreter.args, '-m', 'venv', venvRelativePath], workspaceRoot);
+            log(`Virtual environment created successfully at ${venvRoot}`);
+        } catch (error) {
+            const detail = error instanceof Error ? error.message : String(error);
+            log(`Virtual environment creation failed: ${detail}`);
+            void vscode.window.showWarningMessage(
+                `Unable to create the YMMSL virtual environment. ${detail}`
+            );
+            pythonExecutable = venvPython;
+            pythonExecutableArgs = [];
+            return pythonExecutable;
+        }
     }
 
     try {
         await runCommand(venvPython, ['-c', 'import ymmsl'], workspaceRoot);
         pythonExecutable = venvPython;
+        pythonExecutableArgs = [];
         return pythonExecutable;
-    } catch {
+    } catch (error) {
+        const detail = error instanceof Error ? error.message : String(error);
+        log(`ymmsl import check failed in virtual environment: ${detail}`);
+
         try {
             await runCommand(venvPython, ['-m', 'pip', 'install', '--upgrade', 'pip', 'ymmsl'], workspaceRoot);
             pythonExecutable = venvPython;
+            pythonExecutableArgs = [];
             return pythonExecutable;
-        } catch (error) {
-            const detail = error instanceof Error ? error.message : String(error);
+        } catch (installError) {
+            const installDetail = installError instanceof Error ? installError.message : String(installError);
             pythonExecutable = venvPython;
+            pythonExecutableArgs = [];
+            log(`Failed to install ymmsl in the workspace virtual environment: ${installDetail}`);
             void vscode.window.showWarningMessage(
-                `Unable to install ymmsl in the workspace virtual environment: ${detail}`
+                `Unable to install ymmsl in the workspace virtual environment: ${installDetail}`
             );
             return pythonExecutable;
         }
     }
 }
-
 function severityFromString(value: string): vscode.DiagnosticSeverity {
     switch (value) {
         case 'warning':
@@ -152,6 +250,8 @@ async function validateDocument(document: vscode.TextDocument): Promise<void> {
         activeValidationCount = Math.max(0, activeValidationCount - 1);
     };
 
+    log(`Starting validator for ${document.uri.fsPath}`);
+
     const child = spawn(
         pythonExecutableForValidation,
         [VALIDATOR_SCRIPT, document.uri.fsPath],
@@ -172,9 +272,10 @@ async function validateDocument(document: vscode.TextDocument): Promise<void> {
         stderr += chunk.toString();
     });
 
-    child.on('error', () => {
+    child.on('error', (error: Error) => {
         completeValidation();
         const launchDiagnostics = [...diagnostics];
+        log(`Unable to launch Python validator: ${error.message}`);
         launchDiagnostics.push(
             new vscode.Diagnostic(
                 new vscode.Range(0, 0, 0, 0),
@@ -190,6 +291,7 @@ async function validateDocument(document: vscode.TextDocument): Promise<void> {
         completeValidation();
 
         if (code !== 0) {
+            log(`Validator exited with code ${code}. stderr: ${stderr.trim() || '(empty)'}`);
             const failureDiagnostics = [...diagnostics];
 
             if (stderr.trim()) {
@@ -207,6 +309,7 @@ async function validateDocument(document: vscode.TextDocument): Promise<void> {
         }
 
         try {
+            log(`Validator output received for ${document.uri.fsPath}`);
             // Extract JSON from stdout in case the validator prints
             // logging information before or after the diagnostics.
             const jsonMatch = stdout.match(/(\[[\s\S]*\]|\{[\s\S]*\})/);
