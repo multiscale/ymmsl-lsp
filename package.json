@@ -3,12 +3,17 @@
     "displayName": "YMMSL",
     "description": "Language support, syntax highlighting, validation, and quick fixes for YMMSL.",
     "version": "0.0.0",
-    "publisher": "Kristoffer Gustafsson",
+    "publisher": "kristoffergustafsson",
+    "author": {
+        "name": "Kristoffer Gustafsson",
+        "email": "your.email@example.com"
+    },
     "engines": {
         "vscode": "^1.85.0"
     },
     "categories": [
-        "Programming Languages"
+        "Programming Languages",
+        "Linters"
     ],
     "activationEvents": [
         "onLanguage:ymmsl",
