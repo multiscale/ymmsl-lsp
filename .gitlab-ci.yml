@@ -36,8 +36,8 @@ test_extension_linux:
     - wget -q -O vscode.deb https://update.code.visualstudio.com/latest/linux-deb-x64/stable
     - apt-get install -y ./vscode.deb
     - mkdir -p workspace
-    - echo "ymmsl_version: v0.1" > workspace/test_v01.ymmsl
-    - echo "ymmsl_version: v0.2" > workspace/test_v02.ymmsl
+    - 'echo "ymmsl_version: v0.1" > workspace/test_v01.ymmsl'
+    - 'echo "ymmsl_version: v0.2" > workspace/test_v02.ymmsl'
     - code --install-extension ymmsl-language-support.vsix --force
     - Xvfb :99 -screen 0 1920x1080x24 >/dev/null 2>&1 &
     - export DISPLAY=:99
