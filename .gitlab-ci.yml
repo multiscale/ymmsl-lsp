@@ -1,3 +1,7 @@
+stages:
+  - build
+  - release
+
 build_vsix:
   stage: build
   image: node:22
@@ -11,6 +15,25 @@ build_vsix:
   artifacts:
     paths:
       - "*.vsix"
+
+  only:
+    - main
+    - vsix-automation
+
+release_latest:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+
+  dependencies:
+    - build_vsix
+
+  script:
+    - echo "Publishing release"
+
+  release:
+    tag_name: "latest"
+    name: "Latest YMMSL Extension"
+    description: "Automatically generated release from main."
 
   only:
     - main
