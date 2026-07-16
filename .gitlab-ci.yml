@@ -1,0 +1,17 @@
+build_vsix:
+  stage: build
+  image: node:22
+
+  script:
+    - rm -f *.vsix
+    - npm ci
+    - npm run compile
+    - npx vsce package
+
+  artifacts:
+    paths:
+      - "*.vsix"
+
+  only:
+    - main
+    - vsix-automation
