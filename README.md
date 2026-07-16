@@ -1,4 +1,5 @@
 [Latest YMMSL Language Support Extension (.vsix)](https://gitlab.eufus.psnc.pl/g2kgustaff/ymmsl_ls/-/jobs/artifacts/main/raw/ymmsl-language-support.vsix?job=build_vsix)
+[Vscode installation tutorial](https://www.youtube.com/watch?v=nlHnlmtvjF4)
 
 # YMMSL Extension
 
