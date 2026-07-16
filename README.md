@@ -1,4 +1,4 @@
-# Download latest VSIX2 3https://gitlab.eufus.psnc.pl/g2kgustaff/ymmsl_ls/-/jobs/artifacts/main/raw/ymmsl-language-support.vsix?job=build_vsix
+[Latest YMMSL Language Support Extension (.vsix)](https://gitlab.eufus.psnc.pl/g2kgustaff/ymmsl_ls/-/jobs/artifacts/main/raw/ymmsl-language-support.vsix?job=build_vsix)
 
 # YMMSL Extension
 
