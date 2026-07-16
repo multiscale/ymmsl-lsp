@@ -87,16 +87,26 @@ suite('YMMSL Smoke Test', () => {
             fs.existsSync(python),
             'venv python not created'
         );
+        const siteCheck = spawnSync(
+            python,
+            ['-m', 'pip', 'list'],
+            { encoding: 'utf8' }
+        );
 
+        console.log(siteCheck.stdout);
         const result = spawnSync(
             python,
-            ['-c', 'import ymmsl']
+            ['-c', 'import ymmsl'],
+            { encoding: 'utf8' }
         );
+
+        console.log('stdout:', result.stdout);
+        console.log('stderr:', result.stderr);
 
         assert.strictEqual(
             result.status,
             0,
-            'ymmsl package not installed'
+            `ymmsl package not installed\n${result.stderr}`
         );
     });
 });
