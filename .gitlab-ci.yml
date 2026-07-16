@@ -7,15 +7,14 @@ build_vsix:
   image: node:22
 
   script:
-    - VERSION=$(node -p "require('./package.json').version")
-    - echo "VERSION=$VERSION" > build.env
-    - echo "VSIX_FILE=ymmsl-language-support-$VERSION.vsix" >> build.env
-
+    - rm -f *.vsix
     - npm ci
     - npm run compile
     - npx vsce package
 
-    - ls -lah *.vsix
+    - VERSION=$(node -p "require('./package.json').version")
+    - echo "VERSION=$VERSION" > build.env
+    - echo "VSIX_FILE=ymmsl-language-support-$VERSION.vsix" >> build.env
 
   artifacts:
     paths:
@@ -29,23 +28,22 @@ build_vsix:
 
 release_latest:
   stage: release
-  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  image: registry.gitlab.com/gitlab-org/cli:latest
 
   needs:
     - job: build_vsix
       artifacts: true
 
   script:
-    - echo "Creating release for $VSIX_FILE"
+    - echo "Publishing $VSIX_FILE"
 
-  release:
-    tag_name: "latest"
-    name: "Latest YMMSL Extension"
-    description: "Automatically generated release from the latest successful pipeline."
-    assets:
-      links:
-        - name: "YMMSL VSIX"
-          url: "${CI_PROJECT_URL}/-/jobs/artifacts/${CI_COMMIT_REF_NAME}/raw/${VSIX_FILE}?job=build_vsix"
+    # Remove existing release if present
+    - glab release delete latest --yes || true
+
+    # Create new latest release containing the VSIX
+    - glab release create latest "$VSIX_FILE" \
+        --title "Latest YMMSL Extension" \
+        --notes "Automatically generated from the latest successful pipeline."
 
   only:
     - main
