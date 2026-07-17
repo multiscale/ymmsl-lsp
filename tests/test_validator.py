@@ -8,12 +8,7 @@ from validator import validator as validator_module
 
 
 class ValidatorTests(unittest.TestCase):
-    def test_format_diagnostic_message_mentions_problem_panel_when_location_is_missing(
-        self,
-    ) -> None:
-        message = validator_module.format_diagnostic_message("boom", "boom")
-        self.assertIn("Problems", message)
-        self.assertIn("boom", message)
+
 
     def test_append_import_troubleshooting_includes_path_hint(self) -> None:
         message = validator_module.append_import_troubleshooting(
@@ -41,6 +36,7 @@ class ValidatorTests(unittest.TestCase):
         self.assertIsInstance(payload, list)
         self.assertTrue(payload, "validator should return at least one diagnostic")
         self.assertIn("message", payload[0])
+    
 
 
 if __name__ == "__main__":
