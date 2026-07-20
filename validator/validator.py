@@ -22,165 +22,12 @@ from ymmsl import io, v0_1, v0_2
 from ymmsl.document import Document
 from ymmsl.io import _dump
 
+from errors_dispatcher import dispatcher, Context
+from util import Diagnostic, node_of
+
 # -----------------------------------------------------------------------------
 # YAtiML node registry monkey patch
 # -----------------------------------------------------------------------------
-
-old_call = Constructor.__call__
-
-_NODE_REGISTRY: dict[int, yaml.Node] = {}
-
-
-def _register_node(obj: Any, node: yaml.Node) -> None:
-    _NODE_REGISTRY[id(obj)] = node
-
-
-def node_of(obj: Any) -> yaml.Node | None:
-    return _NODE_REGISTRY.get(id(obj))
-
-
-def patched_call(self, loader, node):
-    gen = old_call(self, loader, node)
-    obj = next(gen)
-
-    _register_node(obj, node)
-
-    yield obj
-    yield from gen
-
-
-Constructor.__call__ = patched_call
-
-
-# -----------------------------------------------------------------------------
-# Diagnostics
-# -----------------------------------------------------------------------------
-
-
-def append_import_troubleshooting(
-    message: str,
-    configured_path: str | None = None,
-) -> str:
-    """Append YMMSL path troubleshooting notes for import-related failures."""
-    looks_like_import_issue = (
-        "Based on the YMMSL_PATH environment variable and Python entry points. I've searched at:"
-        in message
-    )
-
-    if not looks_like_import_issue:
-        return message
-
-    path_hint = (
-        f"Current YMMSL path: {configured_path}"
-        if configured_path
-        else "No YMMSL path is currently configured."
-    )
-
-    return "\n".join(
-        [
-            message,
-            "",
-            "Troubleshooting:",
-            "- Verify the configured YMMSL path.",
-            '- Run "YMMSL: Show YMMSL Path" to inspect the current value.',
-            '- Update the value using "YMMSL: Set YMMSL Path".',
-            f"- {path_hint}",
-        ]
-    )
-
-
-def parse_last_line_column(text: str) -> tuple[int, int] | None:
-    matches = list(
-        re.finditer(
-            r"line (?P<line>\d+), column (?P<column>\d+)",
-            text,
-        )
-    )
-
-    if not matches:
-        return None
-
-    match = matches[-1]
-
-    return (
-        int(match.group("line")) - 1,
-        int(match.group("column")) - 1,
-    )
-
-
-@dataclass
-class Diagnostic:
-    """Structured diagnostic payload emitted by the validator."""
-
-    message: str
-    line: int = 0
-    column: int = 0
-    endLine: int = 0
-    endColumn: int = 0
-    severity: Literal["error", "warning", "info"] = "error"
-
-    @classmethod
-    def from_message(
-        cls,
-        message: str,
-        configured_path: str | None = None,
-    ) -> "Diagnostic":
-        return cls(
-            message=append_import_troubleshooting(
-                message,
-                configured_path,
-            )
-        )
-
-    @classmethod
-    def from_exception(
-        cls,
-        exc: Exception,
-        configured_path: str | None = None,
-    ) -> "Diagnostic":
-        message = append_import_troubleshooting(
-            str(exc),
-            configured_path,
-        )
-
-        return cls(
-            message + "".join(traceback.format_exception(exc)),
-            *(parse_last_line_column(str(exc)) or (0, 0)),
-        )
-
-    @classmethod
-    def from_node(
-        cls,
-        exc: Exception | str,
-        node: yaml.Node,
-        configured_path: str | None = None,
-        header_only: bool = True,
-    ) -> "Diagnostic":
-        message = append_import_troubleshooting(
-            str(exc),
-            configured_path,
-        )
-
-        end_line = node.start_mark.line if header_only else node.end_mark.line
-        end_column = 1000 if header_only else node.end_mark.column
-
-        return cls(
-            message,
-            node.start_mark.line - 1,
-            node.start_mark.column - 2,
-            end_line - 1,
-            end_column,
-        )
-
-    @classmethod
-    def on_line(
-        cls, line: int, exc: Exception | str, configured_path: str
-    ) -> "Diagnostic":
-        message = append_import_troubleshooting(
-            str(exc),
-            configured_path,
-        )
-        return Diagnostic(message, line, 0, line, 1000)
 
 
 # -----------------------------------------------------------------------------
@@ -265,7 +112,7 @@ def validate_file(path: Path) -> list:
         conf_serial = path.read_text()
         conf = ymmsl.load(conf_serial)
     except Exception as exc:
-        return [Diagnostic.on_line(0, exc, configured_path)]
+        return [Diagnostic.from_exception(exc, configured_path)]
 
     if isinstance(conf, v0_1.PartialConfiguration):
         try:
@@ -286,8 +133,6 @@ def validate_file(path: Path) -> list:
                 return [Diagnostic.from_node(exc, node, configured_path)]
 
     elif isinstance(conf, v0_2.Configuration):
-        errors_by_nodes: dict[yaml.Node | None, list[str]] = defaultdict(list)
-        errors_by_line: dict[int, list[str]] = defaultdict(list)
         original_conf = ymmsl.load_as(v0_2.Configuration, conf_serial)
         original_conf_rows = [r.strip() for r in conf_serial.split("\n")]
 
@@ -299,75 +144,88 @@ def validate_file(path: Path) -> list:
         settings_header_line = find_line(original_conf_rows, "settings:")
         programs_header_line = find_line(original_conf_rows, "programs:")
         resources_header_line = find_line(original_conf_rows, "resources:")
-
+        diagnostics: list[Diagnostic] = []
         try:
             v0_2.resolve(v0_2.Reference([]), conf)
 
         except Exception as exc:
-            if str(exc).startswith("While importing"):
-                return [
-                    Diagnostic.on_line(imports_header_line, str(exc), configured_path)
-                ]
-            return [
-                Diagnostic.on_line(
-                    0,
+            diagnostics.extend(
+                dispatcher.dispatch(
                     str(exc),
-                    configured_path,
+                    Context(
+                        original_conf, conf_serial, configured_path, imports_header_line
+                    ),
+                    lambda error, context: Diagnostic.on_line(
+                        imports_header_line,
+                        "AAAAAA" + str(error),
+                        context.configured_path,
+                    ),
                 )
-            ]
+            )
+            return diagnostics
 
         for model in original_conf.models.values():
-            model_errors = model.check_consistent()
-            add_errors(
-                model,
-                errors_by_nodes,
-                [f"In model {model.name}: {e}" for e in model_errors],
-            )
+            for error in model.check_consistent():
+                diagnostics.extend(
+                    dispatcher.dispatch(
+                        error,
+                        Context(
+                            original_conf,
+                            conf_serial,
+                            configured_path,
+                            imports_header_line,
+                            model,
+                        ),
+                        lambda error, context: Diagnostic.from_node(
+                            error,
+                            node_of(context.current_model),
+                            context.configured_path,
+                        ),
+                    )
+                )
 
-        model_program_check = conf._check_duplicate_implementations()
-        errors_by_line[models_header_line].extend(model_program_check)
-        errors_by_line[programs_header_line].extend(model_program_check)
+        def add_line_errors(errors: list[str], backup_line: int):
+            for e in errors:
+                diagnostics.extend(
+                    dispatcher.dispatch(
+                        e,
+                        Context(
+                            original_conf,
+                            conf_serial,
+                            configured_path,
+                            imports_header_line,
+                        ),
+                        lambda error, context, line=backup_line: Diagnostic.on_line(
+                            line, error, context.configured_path
+                        ),
+                    )
+                )
+
+        add_line_errors(conf._check_duplicate_implementations(), models_header_line)
+        add_line_errors(conf._check_duplicate_implementations(), programs_header_line)
 
         component_paths = conf._component_paths()
 
-        errors_by_line[models_header_line].extend(
-            conf._check_implementations_exist(component_paths)
+        add_line_errors(
+            conf._check_implementations_exist(component_paths), models_header_line
         )
 
-        errors_by_line[custom_implementations_header_line].extend(
-            conf._check_custom_implementations(component_paths)
-        )
-        errors_by_line[settings_header_line].extend(
-            conf._check_consistent_settings(component_paths)
-        )
-        errors_by_line[resources_header_line] = conf._check_resources(
-            component_paths,
-            None,
+        add_line_errors(
+            conf._check_custom_implementations(component_paths),
+            custom_implementations_header_line,
         )
 
-        diagnostics: list[Diagnostic] = []
+        add_line_errors(
+            conf._check_consistent_settings(component_paths), settings_header_line
+        )
 
-        for node, err in errors_by_nodes.items():
-            if not err:
-                continue
-            assert node, err
-            diagnostics.append(
-                Diagnostic.from_node(
-                    "\n".join(set(err)),
-                    node,
-                    configured_path,
-                )
-            )
-        for line, err in errors_by_line.items():
-            if not err:
-                continue
-            diagnostics.append(
-                Diagnostic.on_line(
-                    line,
-                    "\n".join(set(err)),
-                    configured_path,
-                )
-            )
+        add_line_errors(
+            conf._check_resources(
+                component_paths,
+                None,
+            ),
+            resources_header_line,
+        )
 
         return diagnostics
 
