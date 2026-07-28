@@ -6,6 +6,7 @@ from typing import Any, Callable
 from util import Diagnostic, parse_conduit, node_of
 from ymmsl import v0_2
 from typing import TypeAlias
+import traceback
 
 
 @dataclass(slots=True)
@@ -95,8 +96,8 @@ class Errors(Enum):
     IMPORT_IMPLEMENTATION_NOT_FOUND = re.compile(
         r"^While importing (?P<implementation>\S+) from (?P<module>\S+) in <main>:\n"
         r"In (?P<file>.*?):\n"
-        r"\s+Implementation \S+ not found\. "
-        r"Did you mean any of these\?(?:\n\s+- .*)*$",
+        r"\s+Implementation (?P=implementation) not found\. "
+        r"Did you mean (?P<suggestion>.*?)(?:\n\s+- .*)*$",
         re.MULTILINE,
     )
     IMPORT_MODULE_NOT_FOUND = re.compile(
@@ -104,6 +105,34 @@ class Errors(Enum):
         r"\s+Failed to find a file .*?\.ymmsl for module (?P<module2>\S+)\."
         r"(?:.*)*$",
         re.MULTILINE,
+    )
+    CUSTOM_IMPLEMENTATION_COMPONENT_NOT_FOUND = re.compile(
+        r'^.*?In custom_implementations "?'
+        r'(?P<component_ref>[^":]+): '
+        r'(?P<custom_implementation>[^"]+)'
+        r'"?: '
+        r'(?P<parent_component>[^"]+) is implemented by '
+        r'(?P<parent_implementation>[^"]+), '
+        r"which does not have a component named "
+        r'(?P<wrong_component>[^".]+)\.'
+        r".*$",
+        re.MULTILINE | re.DOTALL,
+    )
+
+    UNKNOWN_CUSTOM_IMPLEMENTATION = re.compile(
+        r'^.*?Unknown implementation "(?P<custom_implementation>\S+)" '
+        r"in custom_implementations "
+        r'"(?P<parent_component>\S+)\.(?P<component>\S+): '
+        r'(?P=custom_implementation)"\. '
+        r"Did you mean (?P<suggestion>\S+)\?$",
+        re.MULTILINE | re.DOTALL,
+    )
+    UNKNOWN_CUSTOM_IMPLEMENTATION_MODEL = re.compile(
+        r'^.*?Unknown model "(?P<model>\S+)" '
+        r"in custom_implementations "
+        r'"(?P<component_ref>\S+): '
+        r'(?P<custom_implementation>\S+)". ',
+        re.MULTILINE | re.DOTALL,
     )
 
 
@@ -143,7 +172,7 @@ class ErrorDispatcher:
                     )
                     return d if isinstance(d, list) else [d]
                 except Exception as e:
-                    exc = str(e)
+                    exc = traceback.format_exc()
                     break
 
         d = default(
@@ -154,7 +183,7 @@ class ErrorDispatcher:
         d.extend(
             [
                 Diagnostic(
-                    "Failed to find locate exact line number, using fallback.\n" + exc,
+                    "Failed to locate exact line number, using fallback.\n" + exc,
                     a.line,
                     a.column,
                     a.endLine,
@@ -170,24 +199,52 @@ class ErrorDispatcher:
 dispatcher = ErrorDispatcher()
 
 
-def from_conduit(msg: str, context: Context, sender: str, receiver: str) -> Diagnostic:
+def from_conduit(
+    msg: str, context: Context, sender: str, receiver: str
+) -> list[Diagnostic]:
     assert context.current_model
     node = node_of(context.current_model)
-    model_raw = context.seralized_conf.split("\n")[
-        node.start_mark.line : node.end_mark.line
-    ]
+    rows_conf = context.seralized_conf.split("\n")
 
-    index_start = next(
-        i for i, r in enumerate(model_raw) if r.strip().startswith(sender)
+    model_raw = rows_conf[node.start_mark.line : node.end_mark.line]
+
+    conduit_header_index = next(
+        i for i, l in enumerate(model_raw) if l.strip() == "conduits:"
     )
-    index_end = next(i for i, r in enumerate(model_raw[index_start + 1 :]) if ":" in r)
 
-    return Diagnostic(
-        msg,
-        node.start_mark.line + index_start,
-        0,
-        node.start_mark.line + index_start + index_end,
-        1000,
+    conduits_raw = model_raw[conduit_header_index : node.end_mark.line]
+
+    sender_index = None
+    receiver_index = None
+    for i, r in enumerate(conduits_raw):
+        line = r.strip()
+        if line.startswith(sender):
+            sender_index = i
+            if receiver in line:
+                receiver_index = i
+                break
+        elif sender_index is not None and receiver in line:
+            receiver_index = i
+            break
+    if sender_index is None:
+        raise Exception(f"Could not find the sender {sender}")
+    if receiver_index is None:
+        raise Exception(f"Could not find the receiver {receiver}")
+
+    return [
+        Diagnostic.on_line(
+            sender_index + conduit_header_index + node.start_mark.line,
+            msg,
+            context.configured_path,
+        ),
+    ] + [
+        Diagnostic.on_line(
+            receiver_index + conduit_header_index + node.start_mark.line,
+            msg,
+            context.configured_path,
+        )
+    ] * (
+        sender_index != receiver_index
     )
 
 
@@ -231,7 +288,7 @@ def handle_sending_port_missing_or_wrong_type(
     component = groups["component"]
 
     return [
-        from_conduit(msg, context, sender, receiver),
+        *from_conduit(msg, context, sender, receiver),
         from_comp(msg, context.current_model, context.configured_path, component),
     ]
 
@@ -267,7 +324,7 @@ def handle_receiving_port_missing_or_wrong_type(
     component = groups["component"]
 
     return [
-        from_conduit(msg, context, sender, receiver),
+        *from_conduit(msg, context, sender, receiver),
         from_comp(msg, context.current_model, context.configured_path, component),
     ]
 
@@ -336,12 +393,26 @@ def handle_implementation_not_found(
     )
 
 
-def from_ci(msg: str, context: Context, ci: str) -> Diagnostic:
-    real_ci = context.conf.custom_implementations[v0_2.Reference(ci)]
-    return Diagnostic.from_node(msg, node_of(real_ci), context.configured_path)
+def from_ci(
+    msg: str, context: Context, comp_ref: str, impl: str | None = None
+) -> Diagnostic:
+    lines = context.seralized_conf.splitlines()
+    ci_header_index = next(
+        i for i, l in enumerate(lines) if l.strip() == "custom_implementations:"
+    )
+    ci_line = None
+    full_statement = f"{comp_ref}: {impl}"
+    for i, l in enumerate(lines[ci_header_index:]):
+        if full_statement == l.strip():
+            ci_line = i
+    if ci_line is None:
+        raise Exception(
+            f"Could not find {full_statement} in {context.conf.custom_implementations}"
+        )
+    return Diagnostic.on_line(ci_header_index + ci_line, msg, context.configured_path)
 
 
-# @dispatcher.register(Errors.CUSTOM_IMPLEMENTATION_INVALID_PATH)
+@dispatcher.register(Errors.CUSTOM_IMPLEMENTATION_INVALID_PATH)
 def handle_custom_implementation_invalid_path(
     msg: str,
     groups: dict[str, str],
@@ -349,10 +420,13 @@ def handle_custom_implementation_invalid_path(
 ) -> Diagnostic | list[Diagnostic]:
     component = groups["component"]
 
-    return from_ci(msg, context, component)
+    d = from_ci(msg, context, component)
+    d.column = context.seralized_conf.splitlines()[d.line].index(component)
+    d.endColumn = d.column + len(component)
+    return d
 
 
-# @dispatcher.register(Errors.TOO_MANY_INCONSISTENT_SETTINGS)
+@dispatcher.register(Errors.TOO_MANY_INCONSISTENT_SETTINGS)
 def handle_too_many_inconsistent_settings(
     msg: str,
     groups: dict[str, str],
@@ -470,3 +544,51 @@ def handle_import_module_not_found(
         line_no,
         module_col + len(module),
     )
+
+
+@dispatcher.register(Errors.CUSTOM_IMPLEMENTATION_COMPONENT_NOT_FOUND)
+def handle_custom_implementation_component_not_found(
+    msg: str,
+    groups: dict[str, str],
+    context: Context,
+) -> Diagnostic:
+    component_ref = groups["component_ref"]
+    custom_implementation = groups["custom_implementation"]
+    wrong_component = groups["wrong_component"]
+    d = from_ci(msg, context, component_ref, custom_implementation)
+    d.column = context.seralized_conf.splitlines()[d.line].index(wrong_component)
+    d.endColumn = d.column + len(wrong_component)
+    return d
+
+
+@dispatcher.register(Errors.UNKNOWN_CUSTOM_IMPLEMENTATION)
+def handle_unknown_custom_implementation(
+    msg: str,
+    groups: dict[str, str],
+    context: Context,
+) -> Diagnostic:
+    parent_component = groups["parent_component"]
+    component = groups["component"]
+    custom_implementation = groups["custom_implementation"]
+
+    d = from_ci(msg, context, f"{parent_component}.{component}", custom_implementation)
+    real_comp, real_impl = context.seralized_conf.splitlines()[d.line].split(":")
+    d.column = len(real_comp) + real_impl.index(custom_implementation) + 1
+    d.endColumn = d.column + len(real_comp)
+    return d
+
+
+@dispatcher.register(Errors.UNKNOWN_CUSTOM_IMPLEMENTATION_MODEL)
+def handle_unknown_custom_implementation_model(
+    msg: str,
+    groups: dict[str, str],
+    context: Context,
+) -> Diagnostic:
+    non_found_model = groups["model"]
+    component_ref = groups["component_ref"]
+    custom_implementation = groups["custom_implementation"]
+
+    d = from_ci(msg, context, component_ref, custom_implementation)
+    d.column = context.seralized_conf.splitlines()[d.line].index(non_found_model)
+    d.endColumn = d.column + len(non_found_model)
+    return d

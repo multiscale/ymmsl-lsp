@@ -155,11 +155,18 @@ def validate_file(path: Path) -> list:
                     Context(
                         original_conf, conf_serial, configured_path, imports_header_line
                     ),
-                    lambda error, context: Diagnostic.on_line(
-                        imports_header_line,
-                        "AAAAAA" + str(error),
-                        context.configured_path,
-                    ),
+                    lambda error, context: [
+                        Diagnostic.on_line(
+                            imports_header_line,
+                            str(error),
+                            context.configured_path,
+                        ),
+                        Diagnostic.on_line(
+                            custom_implementations_header_line,
+                            str(error),
+                            context.configured_path,
+                        ),
+                    ],
                 )
             )
             return diagnostics
