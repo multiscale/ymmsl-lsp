@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Any, Callable
 
-from util import Diagnostic, parse_conduit, node_of
+from .util import Diagnostic, parse_conduit, node_of
 from ymmsl import v0_2
 from typing import TypeAlias
 import traceback

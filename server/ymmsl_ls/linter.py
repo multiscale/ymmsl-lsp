@@ -22,8 +22,8 @@ from ymmsl import io, v0_1, v0_2
 from ymmsl.document import Document
 from ymmsl.io import _dump
 
-from errors_dispatcher import dispatcher, Context
-from util import Diagnostic, node_of
+from .errors_dispatcher import dispatcher, Context
+from .util import Diagnostic, node_of
 
 # -----------------------------------------------------------------------------
 # YAtiML node registry monkey patch
@@ -101,15 +101,10 @@ def find_line(rows: list[str], header: str) -> int:
     return next((i for i, r in enumerate(rows) if r == header), 0)
 
 
-def validate_file(path: Path) -> list:
-    """Validate MyDSL content and return JSON-compatible diagnostics."""
-    if not path.exists():
-        return []
-
+def validate_text(conf_serial: str, path: Path) -> list[Diagnostic]:
     configured_path = os.environ.get("YMMSL_PATH", "").strip()
 
     try:
-        conf_serial = path.read_text()
         conf = ymmsl.load(conf_serial)
     except Exception as exc:
         return [Diagnostic.from_exception(exc, configured_path)]
@@ -245,4 +240,4 @@ def validate_file(path: Path) -> list:
 if __name__ == "__main__":
     file_path = sys.argv[1] if len(sys.argv) > 1 else ""
 
-    print(json.dumps([asdict(d) for d in validate_file(Path(file_path))]))
+    print(json.dumps([asdict(d) for d in validate_text(Path(file_path).read_text(), Path(file_path))]))

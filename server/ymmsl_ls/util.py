@@ -13,28 +13,24 @@ from pathlib import Path
 from types import TracebackType
 from typing import Any, Callable, IO, Literal, List, Optional, Tuple, Type
 
-import yaml
+
 import yatiml
 import ymmsl
 
-from yatiml.constructors import Constructor
 from ymmsl import io, v0_1, v0_2
 from ymmsl.document import Document
 from ymmsl.io import _dump
 
-old_call = Constructor.__call__
 
+from yatiml.constructors import Constructor
+import yaml
+
+old_call = Constructor.__call__
 _NODE_REGISTRY: dict[int, yaml.Node] = {}
 
 
 def _register_node(obj: Any, node: yaml.Node) -> None:
     _NODE_REGISTRY[id(obj)] = node
-
-
-def node_of(obj: Any) -> yaml.Node:
-    node = _NODE_REGISTRY.get(id(obj))
-    assert node
-    return node
 
 
 def patched_call(self, loader, node):
@@ -48,6 +44,12 @@ def patched_call(self, loader, node):
 
 
 Constructor.__call__ = patched_call
+
+
+def node_of(obj: Any) -> yaml.Node:
+    node = _NODE_REGISTRY.get(id(obj))
+    assert node
+    return node
 
 
 def append_import_troubleshooting(

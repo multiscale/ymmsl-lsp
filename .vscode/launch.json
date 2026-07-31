@@ -4,7 +4,7 @@
         {
             "name": "Run Extension",
             "type": "extensionHost",
-            "request": "launch",
+            "request": "launch",    
             "args": [
                 "--extensionDevelopmentPath=${workspaceFolder}"
             ]
