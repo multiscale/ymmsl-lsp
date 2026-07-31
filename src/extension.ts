@@ -83,7 +83,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
     // 2. Resolve path to launcher script
     const launcherScript = context.asAbsolutePath(
-        path.join('scripts', 'launcher.sh')
+        path.join('scripts', 'launch_language_server.sh')
     );
 
     // 3. Initial Client Launch
