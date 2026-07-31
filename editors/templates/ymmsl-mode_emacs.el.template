@@ -1,0 +1,12 @@
+;;; ymmsl-mode.el --- YMMSL Eglot integration (Auto-generated) -*- lexical-binding: t; -*-
+
+(define-derived-mode ymmsl-mode prog-mode "YMMSL"
+  "Major mode for YMMSL files.")
+
+(add-to-list 'auto-mode-alist '("\\.ymmsl\\'" . ymmsl-mode))
+
+(with-eval-after-load 'eglot
+  (add-to-list 'eglot-server-programs
+               '(ymmsl-mode . ("{{LAUNCHER_PATH}}"))))
+
+(provide 'ymmsl-mode)
