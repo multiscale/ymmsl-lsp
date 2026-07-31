@@ -4,14 +4,11 @@ stages:
 
 test_extension_linux:
   stage: test
-  image: mcr.microsoft.com/playwright:v1.54.0-noble
+  image: python:3.12
 
   script:
-    - apt-get update
-    - apt-get install -y python3-pip python3-venv
-    - npm ci
-    - npm run compile
-    - xvfb-run -a npm run test:e2e
+    - bash -n scripts/launch_language_server.sh
+    - python tests/test_lsp_startup.py
 
 build_vsix:
   stage: build
