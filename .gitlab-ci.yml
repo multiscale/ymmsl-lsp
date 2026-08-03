@@ -9,6 +9,7 @@ test_extension_linux:
   script:
     - bash -n scripts/launch_language_server.sh
     - python tests/test_lsp_startup.py
+    - python tests/test_manage_ymmsl.py
 
 build_vsix:
   stage: build
@@ -29,4 +30,4 @@ build_vsix:
 
   only:
     - main
-    - vsix-automation
+    - dev
