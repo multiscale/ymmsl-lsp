@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ymmsl_ls"
-version = "0.0.0"
+version = "0.0.1"
 description = "A custom linter and LSP server"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -13,7 +13,7 @@ dependencies = [
     "pygls",
     "PyYAML",
     "yatiml",
-    "ymmsl"
+    "ymmsl>=0.17.0"
 ]
 
 [project.scripts]

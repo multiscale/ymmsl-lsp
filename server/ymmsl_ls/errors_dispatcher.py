@@ -488,11 +488,12 @@ def find_import(
         implementation_text = words[-1]
 
         if implementation == implementation_text and module == module_text:
+            impl_index = line.index("implementation")
             return (
                 line_no,
                 line,
-                line.index(module_text),
-                line.index(implementation_text),
+                line.index(module_text, 0, impl_index),
+                line.index(implementation_text, impl_index),
             )
 
     raise Exception(f"Could not find import '{implementation}' from '{module}'")
