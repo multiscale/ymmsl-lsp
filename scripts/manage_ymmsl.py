@@ -66,14 +66,29 @@ def ensure_venv(
 ) -> None:
     if venv_dir.exists():
         print(f"Using existing managed environment: {venv_dir}")
-        return
+    else:
+        if dry_run:
+            print(f"Would create managed environment: {venv_dir}")
+            return
+
+        subprocess.run(
+            [str(uv_bin), "-q", "venv", str(venv_dir)],
+            check=True,
+        )
 
     if dry_run:
-        print(f"Would create managed environment: {venv_dir}")
         return
 
     subprocess.run(
-        [str(uv_bin), "-q", "venv", str(venv_dir)],
+        [
+            str(uv_bin),
+            "-q",
+            "pip",
+            "install",
+            "--python",
+            str(venv_dir),
+            "packaging",
+        ],
         check=True,
     )
 
@@ -152,7 +167,7 @@ def install_ymmsl(
     if force:
         command.insert(-1, "--reinstall")
 
-    print("Running:", " ".join(str(part) for part in command))
+    # print("Running:", " ".join(str(part) for part in command))
 
     if dry_run:
         return
@@ -160,7 +175,8 @@ def install_ymmsl(
     subprocess.run(command, check=True)
 
     if MANAGED_BINARY.exists():
-        print(f"Managed binary is available at: {MANAGED_BINARY}")
+        # print(f"Managed binary is available at: {MANAGED_BINARY}")
+        pass
     else:
         print(
             "The managed binary was not created yet; "

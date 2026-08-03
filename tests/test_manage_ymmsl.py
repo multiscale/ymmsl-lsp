@@ -5,6 +5,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = REPO_ROOT / "scripts"
+WRAPPER = SCRIPTS_DIR / "manage_ymmsl.sh"
 
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
@@ -14,7 +15,7 @@ import config
 
 def run_manage_ymmsl(*args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [sys.executable, str(SCRIPTS_DIR / "manage_ymmsl.py"), *args],
+        [str(WRAPPER), *args],
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,
