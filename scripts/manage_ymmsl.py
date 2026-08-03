@@ -217,9 +217,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             version_parts = target.split(".")
 
-            if len(version_parts) == 3 and all(
-                part.isdigit() for part in version_parts
-            ):
+            if version_parts and all(part.isdigit() for part in version_parts):
                 target = f"ymmsl=={target}"
 
             mode = "custom"
