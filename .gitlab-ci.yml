@@ -7,7 +7,7 @@ test_extension_linux:
   image: python:3.12
 
   script:
-    - bash -n scripts/launch_language_server.sh
+    - python scripts/launch_language_server.py
     - python tests/test_lsp_startup.py
     - python tests/test_manage_ymmsl.py
 
