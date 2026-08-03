@@ -28,7 +28,7 @@ def receive(proc):
 
 
 proc = subprocess.Popen(
-    ["./scripts/launch_language_server.sh"],
+    ["./scripts/launch_language_server.py"],
     stdin=subprocess.PIPE,
     stdout=subprocess.PIPE,
     stderr=subprocess.PIPE,
