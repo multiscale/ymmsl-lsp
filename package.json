@@ -23,7 +23,7 @@
         "onCommand:ymmsl.reloadValidator",
         "onCommand:ymmsl.showEnvironmentInfo"
     ],
-    "main": "./out/extension.js",
+    "main": "./vscode/out/extension.js",
     "contributes": {
         "commands": [
             {
@@ -76,15 +76,15 @@
             {
                 "language": "ymmsl",
                 "scopeName": "source.ymmsl",
-                "path": "./syntaxes/ymmsl.tmLanguage.json"
+                "path": "./vscode/syntaxes/ymmsl.tmLanguage.json"
             }
         ]
     },
     "scripts": {
         "vscode:prepublish": "npm run compile",
-        "compile": "tsc -p ./",
-        "watch": "tsc -watch -p ./",
-        "test:e2e": "node ./out/test/runTest.js"
+        "compile": "tsc -p ./vscode/tsconfig.json",
+        "watch": "tsc -watch -p ./vscode/tsconfig.json",
+        "test:e2e": "node ./vscode/out/test/runTest.js"
     },
     "devDependencies": {
         "@types/mocha": "^10.0.10",

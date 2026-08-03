@@ -10,7 +10,7 @@ async function main(): Promise<void> {
     );
 
     await runTests({
-        extensionDevelopmentPath: path.resolve(__dirname, '../..'),
+        extensionDevelopmentPath: path.resolve(__dirname, '../../..'),
         extensionTestsPath: path.resolve(__dirname, './suite/index'),
         launchArgs: [
             workspace,
