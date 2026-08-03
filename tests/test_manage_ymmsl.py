@@ -66,7 +66,7 @@ def main() -> None:
     downgrade_again = run_manage_ymmsl("0.16", "--force")
     assert downgrade_again.returncode == 0, downgrade_again.stderr
     r = get_installed_version()
-    assert r == "0.17.0", r
+    assert r == "0.16.0", r
 
     latest = run_manage_ymmsl("latest")
     assert latest.returncode == 0, latest.stderr
