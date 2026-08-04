@@ -17,6 +17,7 @@ GENERATED_DIR = REPO_ROOT / "editors" / "generated"
 
 BIN_DIR = REPO_ROOT / "bin"
 LICENSES_DIR = REPO_ROOT / "LICENSES"
+WHEELHOUSE_DIR = BIN_DIR / "wheelhouse"
 
 # Launcher
 LAUNCHER_PATH = SCRIPTS_DIR / "launch_language_server.py"
