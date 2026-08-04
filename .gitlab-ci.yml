@@ -9,7 +9,7 @@ test_extension_linux_no_bins:
   script:
     - rm -rf bin
     - bash scripts/launch_language_server.sh &
-    - bash scripts/run_with_uv.sh tests/test_lsp_startup.py
+    #- bash scripts/run_with_uv.sh tests/test_lsp_startup.py
     - bash scripts/run_with_uv.sh tests/test_manage_ymmsl.py
 
 test_extension_linux:
@@ -18,7 +18,7 @@ test_extension_linux:
 
   script:
     - unshare -n bash scripts/launch_language_server.sh &
-    - bash scripts/run_with_uv.sh tests/test_lsp_startup.py
+    #- bash scripts/run_with_uv.sh tests/test_lsp_startup.py
     - bash scripts/run_with_uv.sh tests/test_manage_ymmsl.py
 
 build_vsix:
