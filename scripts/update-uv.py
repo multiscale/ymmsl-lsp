@@ -15,6 +15,7 @@ from config import (
     UV_GITHUB_API,
     UV_LICENSE_URL,
     WHEELHOUSE_DIR,
+    PYTHON_VERSION,
 )
 
 
@@ -40,6 +41,11 @@ def build_wheelhouse(wheelhouse_dir: Path) -> None:
 
 
 def main() -> None:
+    if not sys.version_info.minor == PYTHON_VERSION[1]:
+        raise Exception(
+            f"This script MUST be ran with python {PYTHON_VERSION}, not {sys.version_info}\n"
+            "The version is hard locked to ensure that uv binaries and wheels are compatible"
+        )
     print("Fetching latest uv release tag...")
 
     release = requests.get(

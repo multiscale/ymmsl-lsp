@@ -4,7 +4,7 @@ stages:
 
 test_extension_linux_no_bins:
   stage: test
-  image: python:3.12
+  image: python:3.9
 
   script:
     - rm -rf bin
@@ -14,11 +14,10 @@ test_extension_linux_no_bins:
 
 test_extension_linux:
   stage: test
-  image: python:3.12
+  image: python:3.9
 
   script:
     - rm -rf bin
-    - bash scripts/run_with_uv.sh scripts/update-uv.py
     - unshare -n bash scripts/launch_language_server.sh &
     - bash scripts/run_with_uv.sh tests/test_lsp_startup.py
     - bash scripts/run_with_uv.sh tests/test_manage_ymmsl.py

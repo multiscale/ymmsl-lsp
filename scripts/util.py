@@ -6,6 +6,7 @@ from config import (
     UV_BINARY_NAME,
     UV_PLATFORM_ARCH_MAP,
     UV_PLATFORM_OS_MAP,
+    PYTHON_VERSION,
 )
 
 
@@ -23,8 +24,11 @@ def get_uv_binary() -> Path:
     except KeyError as exc:
         raise RuntimeError(f"Unsupported architecture: {machine}") from exc
 
-    uv_bin = BIN_DIR / f"uv-{platform_arch}-{platform_os}" / UV_BINARY_NAME
-    if not uv_bin.exists():
-        raise FileNotFoundError(f"Bundled uv executable not found: {uv_bin}")
+    uv_bin_path = BIN_DIR / f"uv-{platform_arch}-{platform_os}" / UV_BINARY_NAME
+    if not uv_bin_path.exists():
+        raise FileNotFoundError(f"Bundled uv executable not found: {uv_bin_path}")
+    return uv_bin_path
 
-    return uv_bin
+
+def get_uv_python_args() -> list[str]:
+    return ["--python", ".".join(map(str, PYTHON_VERSION))]

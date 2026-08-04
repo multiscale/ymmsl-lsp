@@ -1,6 +1,8 @@
 from pathlib import Path
 import os
 
+PYTHON_VERSION = (3, 14)
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 # Extension

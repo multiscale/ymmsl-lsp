@@ -14,7 +14,7 @@ from config import (
     SERVER_PYPROJECT_PATH,
     WHEELHOUSE_DIR,
 )
-from util import get_uv_binary
+from util import get_uv_python_args, get_uv_binary
 import tomllib
 
 
@@ -130,7 +130,7 @@ def bootstrap() -> None:
         shutil.rmtree(VENV_DIR)
 
     subprocess.run(
-        [str(uv_bin), "-q", "venv", str(VENV_DIR)],
+        [str(uv_bin), "-q", "venv", str(VENV_DIR), *get_uv_python_args()],
         check=True,
     )
 
