@@ -439,7 +439,7 @@ def handle_too_many_inconsistent_settings(
     return Diagnostic(message=msg)
 
 
-# @dispatcher.register(Errors.COMPONENT_MISSING_RESOURCE_REQUEST)
+@dispatcher.register(Errors.COMPONENT_MISSING_RESOURCE_REQUEST)
 def handle_component_missing_resource_request(
     msg: str,
     groups: dict[str, str],
@@ -447,22 +447,39 @@ def handle_component_missing_resource_request(
 ) -> Diagnostic | list[Diagnostic]:
     component = groups["component"]
 
-    return Diagnostic(message=msg)
+    recourses_index = next(
+        (
+            i
+            for i, l in enumerate(context.seralized_conf.splitlines())
+            if l.strip() == "recourses:"
+        ),
+        0,
+    )
+    return Diagnostic.on_line(recourses_index, msg, context.configured_path)
 
 
-# @dispatcher.register(Errors.MPI_IMPLEMENTATION_NON_MPI_RESOURCES)
+def from_resource(msg: str, context: Context, comp_ref: str) -> Diagnostic:
+    if v0_2.Reference(comp_ref) not in context.conf.resources.keys():
+        raise Exception(
+            f"ResourceRequirement for component {comp_ref} could not be found in {context.conf.resources.keys()}"
+        )
+    resource = context.conf.resources[v0_2.Reference(comp_ref)]
+    node = node_of(resource)
+    return Diagnostic.from_node(msg, node, context.configured_path)
+
+
+@dispatcher.register(Errors.MPI_IMPLEMENTATION_NON_MPI_RESOURCES)
 def handle_mpi_implementation_non_mpi_resources(
     msg: str,
     groups: dict[str, str],
     context: Context,
 ) -> Diagnostic | list[Diagnostic]:
     component = groups["component"]
-    implementation = groups["implementation"]
 
-    return Diagnostic(message=msg)
+    return from_resource(msg, context, component)
 
 
-# @dispatcher.register(Errors.NON_MPI_IMPLEMENTATION_MPI_RESOURCES)
+@dispatcher.register(Errors.NON_MPI_IMPLEMENTATION_MPI_RESOURCES)
 def handle_non_mpi_implementation_mpi_resources(
     msg: str,
     groups: dict[str, str],
@@ -471,7 +488,7 @@ def handle_non_mpi_implementation_mpi_resources(
     component = groups["component"]
     implementation = groups["implementation"]
 
-    return Diagnostic(message=msg)
+    return from_resource(msg, context, component)
 
 
 def find_import(
