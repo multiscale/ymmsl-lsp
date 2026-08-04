@@ -4,14 +4,14 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-
+import json
 from config import (
     DATA_DIR,
     MANAGED_BINARY,
     SERVER_BINARY_NAME,
     SERVER_SRC_DIR,
     VENV_DIR,
-    SERVER_PYPROJECT_PATH,
+    SERVER_PYPROJECT_PATH
 )
 from util import get_uv_binary
 import tomllib
@@ -60,54 +60,8 @@ def get_source_server_version() -> str:
     return data["project"]["version"]
 
 
-def get_installed_server_version() -> str | None:
-    if not MANAGED_BINARY.exists():
-        return None
-
-    python_bin = VENV_DIR / "bin" / "python"
-
-    if not python_bin.exists():
-        return None
-
-    try:
-        result = subprocess.run(
-            [
-                str(python_bin),
-                "-c",
-                (
-                    "from importlib.metadata import version;"
-                    "print(version('ymmsl-language-server'))"
-                ),
-            ],
-            capture_output=True,
-            text=True,
-            check=True,
-        )
-
-        return result.stdout.strip()
-
-    except Exception:
-        return None
 
 
-def managed_install_is_stale() -> bool:
-    installed_version = get_installed_server_version()
-
-    if installed_version is None:
-        return True
-
-    source_version = get_source_server_version()
-
-    if installed_version != source_version:
-        print(
-            f"[YMMSL Launcher] Installed server version "
-            f"{installed_version} does not match source version "
-            f"{source_version}. Reinstalling...",
-            file=sys.stderr,
-        )
-        return True
-
-    return False
 
 
 def main() -> None:
@@ -122,11 +76,7 @@ def main() -> None:
         exec_process(system_bin)
 
     if MANAGED_BINARY.exists():
-        if managed_install_is_stale():
-            bootstrap()
-        else:
-            exec_process(MANAGED_BINARY)
-
+        exec_process(MANAGED_BINARY)
     else:
         bootstrap()
 

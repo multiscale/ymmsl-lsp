@@ -27,7 +27,10 @@ XDG_DATA_HOME = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "s
 DATA_DIR = XDG_DATA_HOME / EXTENSION_NAME
 VENV_DIR = DATA_DIR / "venv"
 
-MANAGED_BINARY = VENV_DIR / "bin" / SERVER_BINARY_NAME
+VENV_BIN = VENV_DIR / "bin"
+MANAGED_BINARY = VENV_BIN / SERVER_BINARY_NAME
+VENV_PYTHON = VENV_BIN / "python"
+
 
 # uv
 UV_GITHUB_API = "https://api.github.com/repos/astral-sh/uv/releases/latest"
