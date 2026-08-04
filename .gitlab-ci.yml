@@ -7,28 +7,22 @@ test_extension_linux_no_bins:
   image: python:3.12
 
   script:
-    - python scripts/update-uv.py
-    - python scripts/launch_language_server.py &
-    - python tests/test_lsp_startup.py
     - rm -rf bin
-    - python scripts/launch_language_server.py &
-    - echo "Server started"
-    - python tests/test_manage_ymmsl.py
+    - bash scripts/update-uv.sh
+    - bash scripts/launch_language_server.py &
+    - bash run_with_uv.sh tests/test_lsp_startup.py
+    - bash run_with_uv.sh tests/test_manage_ymmsl.py
 
 test_extension_linux:
   stage: test
   image: python:3.12
 
   script:
-    - python scripts/update-uv.py
-
-    # Start language server without network access
-    - unshare -n python scripts/launch_language_server.py > server.log 2>&1 &
-    - sleep 5
-
-    - python tests/test_lsp_startup.py
-    - echo "Server started"
-    - python tests/test_manage_ymmsl.py
+    - rm -rf bin
+    - bash scripts/update-uv.sh
+    - unshare -n bash scripts/launch_language_server.py &
+    - bash run_with_uv.sh tests/test_lsp_startup.py
+    - bash run_with_uv.sh tests/test_manage_ymmsl.py
 
 build_vsix:
   stage: build
