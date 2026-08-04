@@ -49,6 +49,7 @@ if [[ ! -x "$VENV_DIR/bin/python" ]]; then
 fi
 
 "$UV_BIN" -q pip install --python "$VENV_DIR/bin/python" packaging
+"$UV_BIN" -q pip install --python "$VENV_DIR/bin/python" requests
 
 if [[ $# -eq 0 ]]; then
   echo "Usage: $0 <python-script> [args...]" >&2
