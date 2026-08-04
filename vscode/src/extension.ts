@@ -179,8 +179,69 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
                 'YMMSL environment information written to Output panel.'
             );
         }),
+        vscode.commands.registerCommand('ymmsl.changeYmmslVersion', async () => {
+            const target = await vscode.window.showInputBox({
+                prompt: 'Version (eg. 1.2.3, latest, or pyproject)'
+            });
+
+            if (target === undefined) {
+                return; // cancelled
+            }
+
+            const checkbox = await vscode.window.showQuickPick(
+                [
+                    {
+                        label: '$(check) Force install',
+                        picked: false
+                    }
+                ],
+                {
+                    canPickMany: true,
+                    title: 'Options'
+                }
+            );
+
+            if (checkbox === undefined) {
+                return;
+            }
+
+            const enableFeature = checkbox.length > 0;
+
+            const scriptPath = path.join(context.extensionPath, 'scripts', 'manage_ymmsl.sh');
+            const args = [
+                scriptPath,
+                target,
+                ...(enableFeature ? ["--force"] : [])
+            ];
 
 
+
+            execFile("bash", args, async (error, stdout, stderr) => {
+                if (!error) {
+                    void vscode.window.showInformationMessage(
+                        "New YMMSL version installed successfully."
+                    );
+                    await startOrRestartClient(context, launcherScript);
+                    return;
+                }
+
+                outputChannel.appendLine("Installation failed.");
+
+                if (stderr.trim()) {
+                    outputChannel.appendLine(stderr);
+                }
+
+                if (stdout.trim()) {
+                    outputChannel.appendLine(stdout);
+                }
+
+                outputChannel.show(true);
+
+                void vscode.window.showErrorMessage(
+                    "Failed to install new YMMSL version. See Output panel for details."
+                );
+            })
+        })
     ];
 
     context.subscriptions.push(...commands);

@@ -41,6 +41,10 @@
             {
                 "command": "ymmsl.showEnvironmentInfo",
                 "title": "YMMSL: Show Environment Information"
+            },
+            {
+                "command": "ymmsl.changeYmmslVersion",
+                "title": "YMMSL: Change YMMSL version"
             }
         ],
         "configuration": {
