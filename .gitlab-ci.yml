@@ -17,6 +17,7 @@ test_extension_linux:
   image: python:3.12
 
   script:
+    - rm -rf bin
     - bash scripts/run_with_uv.sh scripts/update-uv.py
     - unshare -n bash scripts/launch_language_server.sh &
     - bash scripts/run_with_uv.sh tests/test_lsp_startup.py
