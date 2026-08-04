@@ -4,7 +4,7 @@ stages:
 
 test_extension_linux_no_bins:
   stage: test
-  image: python:3.9
+  image: python:3.14
 
   script:
     - rm -rf bin
@@ -15,10 +15,10 @@ test_extension_linux_no_bins:
 
 test_extension_linux:
   stage: test
-  image: python:3.9
+  image: debian:bookworm-slim
 
   script:
-    - unshare -n bash scripts/launch_language_server.sh &
+    - bash scripts/launch_language_server.sh &
     - sleep 2
     #- bash scripts/run_with_uv.sh tests/test_lsp_startup.py
     - bash scripts/run_with_uv.sh tests/test_manage_ymmsl.py
