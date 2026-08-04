@@ -56,4 +56,4 @@ if [[ $# -eq 0 ]]; then
   exit 2
 fi
 
-exec "$VENV_DIR/bin/python" "$@"
+exec "$VENV_DIR/bin/python3.14" "$@"
