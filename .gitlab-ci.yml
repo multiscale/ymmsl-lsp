@@ -2,13 +2,32 @@ stages:
   - test
   - build
 
+test_extension_linux_no_bins:
+  stage: test
+  image: python:3.12
+
+  script:
+    - python scripts/update-uv.py
+    - python scripts/launch_language_server.py &
+    - python tests/test_lsp_startup.py
+    - rm -rf bin
+    - python scripts/launch_language_server.py &
+    - echo "Server started"
+    - python tests/test_manage_ymmsl.py
+
 test_extension_linux:
   stage: test
   image: python:3.12
 
   script:
-    - python scripts/launch_language_server.py
+    - python scripts/update-uv.py
+
+    # Start language server without network access
+    - unshare -n python scripts/launch_language_server.py > server.log 2>&1 &
+    - sleep 5
+
     - python tests/test_lsp_startup.py
+    - echo "Server started"
     - python tests/test_manage_ymmsl.py
 
 build_vsix:
