@@ -1,5 +1,7 @@
 import * as path from 'path';
 import * as vscode from 'vscode';
+
+import { execFile } from 'child_process';
 import {
     Executable,
     LanguageClient,
@@ -139,6 +141,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         vscode.commands.registerCommand('ymmsl.showEnvironmentInfo', () => {
             const currentPath = getConfiguredYmmslPath();
             const pythonPath = getConfiguredPythonPath() || '(default system python)';
+
             const environmentInfo = [
                 'YMMSL environment information',
                 `- YMMSL path: ${currentPath || '(not configured)'}`,
@@ -148,9 +151,36 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             ].join('\n');
 
             outputChannel.appendLine(environmentInfo);
-            outputChannel.show(true);
-            void vscode.window.showInformationMessage('YMMSL environment information written to Output panel.');
-        })
+
+            const scriptPath = path.join(context.extensionPath, 'scripts', 'info.sh');
+
+            execFile('bash', [scriptPath], (error, stdout, stderr) => {
+                outputChannel.appendLine('');
+                outputChannel.appendLine('scripts/info.sh output');
+                outputChannel.appendLine('----------------------');
+
+                if (stdout.trim()) {
+                    outputChannel.appendLine(stdout);
+                }
+
+                if (stderr.trim()) {
+                    outputChannel.appendLine('stderr:');
+                    outputChannel.appendLine(stderr);
+                }
+
+                if (error) {
+                    outputChannel.appendLine(`script failed: ${error.message}`);
+                }
+
+                outputChannel.show(true);
+            });
+
+            void vscode.window.showInformationMessage(
+                'YMMSL environment information written to Output panel.'
+            );
+        }),
+
+
     ];
 
     context.subscriptions.push(...commands);
