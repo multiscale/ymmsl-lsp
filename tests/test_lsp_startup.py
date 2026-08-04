@@ -15,8 +15,15 @@ def receive(proc):
 
     while True:
         line = proc.stdout.readline().decode()
+
+        if not line:
+            raise RuntimeError("Server closed stdout")
+
         if line == "\r\n":
             break
+
+        if ":" not in line:
+            raise RuntimeError(f"Invalid LSP header line: {line!r}")
 
         key, value = line.split(":", 1)
         headers[key.lower()] = value.strip()
