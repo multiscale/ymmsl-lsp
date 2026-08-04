@@ -17,7 +17,6 @@ test_extension_linux:
   image: python:3.9
 
   script:
-    - rm -rf bin
     - unshare -n bash scripts/launch_language_server.sh &
     - bash scripts/run_with_uv.sh tests/test_lsp_startup.py
     - bash scripts/run_with_uv.sh tests/test_manage_ymmsl.py
