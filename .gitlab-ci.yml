@@ -8,8 +8,7 @@ test_extension_linux_no_bins:
 
   script:
     - rm -rf bin
-    - bash scripts/update-uv.sh
-    - bash scripts/launch_language_server.py &
+    - bash scripts/launch_language_server.sh &
     - bash run_with_uv.sh tests/test_lsp_startup.py
     - bash run_with_uv.sh tests/test_manage_ymmsl.py
 
@@ -18,9 +17,8 @@ test_extension_linux:
   image: python:3.12
 
   script:
-    - rm -rf bin
-    - bash scripts/update-uv.sh
-    - unshare -n bash scripts/launch_language_server.py &
+    - bash run_with_uv.sh scripts/update-uv.py
+    - unshare -n bash scripts/launch_language_server.sh &
     - bash run_with_uv.sh tests/test_lsp_startup.py
     - bash run_with_uv.sh tests/test_manage_ymmsl.py
 
