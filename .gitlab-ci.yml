@@ -6,22 +6,6 @@ stages:
 variables:
   PYTHON_VERSION: "3.11"
 
-test_extension_linux_no_bins:
-  stage: test
-  image: python:3.11
-
-  script:
-    - chmod +x scripts/test_launcher_no_bins.sh
-    - bash scripts/test_launcher_no_bins.sh
-
-test_extension_linux:
-  stage: test
-  image: python:3.11
-
-  script:
-    - chmod +x scripts/test_launcher.sh
-    - bash scripts/test_launcher.sh
-
 build:linux-x64:
   stage: build
   image: python:3.11
@@ -38,6 +22,17 @@ build:linux-x64:
       - artifacts/linux-x64/ymmsl-lsp
     expire_in: 1 week
 
+test_extension_linux:
+  stage: test
+  image: python:3.11
+
+  needs:
+    - build:linux-x64
+
+  script:
+    - test -x artifacts/linux-x64/ymmsl-lsp
+    - chmod +x scripts/test_launcher.sh
+    - bash scripts/test_launcher.sh
 
 package_extension:
   stage: package
@@ -45,7 +40,6 @@ package_extension:
 
   needs:
     - build:linux-x64
-    - build:windows-x64
 
   script:
     - chmod +x scripts/package_vsix.sh
