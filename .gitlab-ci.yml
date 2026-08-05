@@ -27,10 +27,16 @@ test_extension_linux:
   image: python:3.11
 
   needs:
-    - build:linux-x64
+    - job: build:linux-x64
+      artifacts: true
 
   script:
-    - test -x artifacts/linux-x64/ymmsl-lsp
+    - mkdir -p bin/linux-x64
+    - cp artifacts/linux-x64/ymmsl-lsp bin/linux-x64/ymmsl-lsp
+    - chmod +x bin/linux-x64/ymmsl-lsp
+
+    - test -x bin/linux-x64/ymmsl-lsp
+
     - chmod +x scripts/test_launcher.sh
     - bash scripts/test_launcher.sh
 
@@ -39,9 +45,17 @@ package_extension:
   image: node:22
 
   needs:
-    - build:linux-x64
+    - job: build:linux-x64
+      artifacts: true
 
   script:
+    - mkdir -p vscode/bin/linux-x64
+    - cp artifacts/linux-x64/ymmsl-lsp \
+         vscode/bin/linux-x64/ymmsl-lsp
+    - chmod +x vscode/bin/linux-x64/ymmsl-lsp
+
+    - test -x vscode/bin/linux-x64/ymmsl-lsp
+
     - chmod +x scripts/package_vsix.sh
     - bash scripts/package_vsix.sh
 
