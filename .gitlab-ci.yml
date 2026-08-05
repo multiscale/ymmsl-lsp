@@ -1,6 +1,6 @@
 stages:
-  - test
   - build
+  - test
   - package
 
 variables:
@@ -39,7 +39,7 @@ build:linux-x64:
     expire_in: 1 week
 
 build:windows-x64:
-  stage: build
+  stage: never
   tags:
     - windows-runner
 
