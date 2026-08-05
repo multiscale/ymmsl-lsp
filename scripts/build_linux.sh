@@ -19,7 +19,8 @@ python -m nuitka \
     --onefile \
     --output-dir=artifacts/linux-x64 \
     --output-filename=ymmsl-lsp \
-    server/ymmsl_ls/main.py
+    server/run_lsp.py
+
+test -x artifacts/linux-x64/ymmsl-lsp
 
 ls -lah artifacts/linux-x64
-test -x artifacts/linux-x64/ymmsl-lsp
