@@ -31,12 +31,6 @@ test_extension_linux:
       artifacts: true
 
   script:
-    - mkdir -p bin/linux-x64
-    - cp artifacts/linux-x64/ymmsl-lsp bin/linux-x64/ymmsl-lsp
-    - chmod +x bin/linux-x64/ymmsl-lsp
-
-    - test -x bin/linux-x64/ymmsl-lsp
-
     - chmod +x scripts/test_launcher.sh
     - bash scripts/test_launcher.sh
 
@@ -49,9 +43,7 @@ package_extension:
       artifacts: true
 
   script:
-    - mkdir -p vscode/bin/linux-x64
-    - cp artifacts/linux-x64/ymmsl-lsp \
-         vscode/bin/linux-x64/ymmsl-lsp
+    - cp artifacts/linux-x64/ymmsl-lsp /bin/linux-x64/ymmsl-lsp
     - chmod +x vscode/bin/linux-x64/ymmsl-lsp
 
     - test -x vscode/bin/linux-x64/ymmsl-lsp

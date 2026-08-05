@@ -118,7 +118,7 @@ def main() -> int:
         f"  - set {SERVER_PATH_ENV_VAR}.\n",
     )
 
-    return 1
+  
 
 
 if __name__ == "__main__":

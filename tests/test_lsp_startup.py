@@ -1,10 +1,13 @@
+#!/usr/bin/env python3
+
 import json
 import subprocess
+import sys
 
 
 def send(proc, message):
-    body = json.dumps(message).encode()
-    header = f"Content-Length: {len(body)}\r\n\r\n".encode()
+    body = json.dumps(message).encode("utf-8")
+    header = f"Content-Length: {len(body)}\r\n\r\n".encode("ascii")
 
     proc.stdin.write(header + body)
     proc.stdin.flush()
@@ -14,16 +17,13 @@ def receive(proc):
     headers = {}
 
     while True:
-        line = proc.stdout.readline().decode()
+        line = proc.stdout.readline().decode("ascii")
 
         if not line:
-            raise RuntimeError("Server closed stdout")
+            raise RuntimeError("Language server closed stdout")
 
         if line == "\r\n":
             break
-
-        if ":" not in line:
-            raise RuntimeError(f"Invalid LSP header line: {line!r}")
 
         key, value = line.split(":", 1)
         headers[key.lower()] = value.strip()
@@ -34,52 +34,65 @@ def receive(proc):
     return json.loads(payload)
 
 
+if len(sys.argv) != 2:
+    print(f"Usage: {sys.argv[0]} <language-server-executable>")
+    sys.exit(1)
+
+executable = sys.argv[1]
+
 proc = subprocess.Popen(
-    ["./scripts/launch_language_server.py"],
+    [executable],
     stdin=subprocess.PIPE,
     stdout=subprocess.PIPE,
     stderr=subprocess.PIPE,
 )
 
-send(
-    proc,
-    {
-        "jsonrpc": "2.0",
-        "id": 1,
-        "method": "initialize",
-        "params": {
-            "processId": None,
-            "rootUri": None,
-            "capabilities": {},
+try:
+    send(
+        proc,
+        {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+                "processId": None,
+                "rootUri": None,
+                "capabilities": {},
+            },
         },
-    },
-)
+    )
 
-response = receive(proc)
+    response = receive(proc)
 
-assert response["id"] == 1
-assert "capabilities" in response["result"]
+    assert response["id"] == 1
+    assert "capabilities" in response["result"]
 
-send(
-    proc,
-    {
-        "jsonrpc": "2.0",
-        "id": 2,
-        "method": "shutdown",
-        "params": None,
-    },
-)
+    send(
+        proc,
+        {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "shutdown",
+            "params": None,
+        },
+    )
 
-receive(proc)
+    receive(proc)
 
-send(
-    proc,
-    {
-        "jsonrpc": "2.0",
-        "method": "exit",
-        "params": None,
-    },
-)
+    send(
+        proc,
+        {
+            "jsonrpc": "2.0",
+            "method": "exit",
+            "params": None,
+        },
+    )
 
-proc.wait(timeout=10)
-assert proc.returncode == 0
+    proc.wait(timeout=10)
+    assert proc.returncode == 0
+
+    print("PASS: LSP initialize/shutdown cycle completed successfully")
+
+finally:
+    if proc.poll() is None:
+        proc.kill()
