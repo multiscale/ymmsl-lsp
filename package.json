@@ -69,7 +69,13 @@
                     "type": "string",
                     "default": "",
                     "scope": "resource",
-                    "description": "Optional Python interpreter path or command used to create the YMMSL validator environment."
+                    "description": "(DEPRECATED) Python interpreter path previously used to create validator environments. The extension now ships standalone server binaries; this setting is ignored in released builds."
+                },
+                "ymmsl.serverPath": {
+                    "type": "string",
+                    "default": "",
+                    "scope": "resource",
+                    "description": "Optional absolute path to a custom YMMSL LSP executable. If set and points to a valid executable, it will be used instead of the bundled server binary."
                 }
             }
         },

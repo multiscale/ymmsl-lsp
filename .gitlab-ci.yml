@@ -1,43 +1,73 @@
 stages:
   - test
   - build
+  - package
+
+variables:
+  PYTHON_VERSION: "3.11"
 
 test_extension_linux_no_bins:
   stage: test
-  image: python:3.14
+  image: python:3.11
 
   script:
-    - rm -rf bin
-    - bash scripts/launch_language_server.sh &
-    #- bash scripts/run_with_uv.sh tests/test_lsp_startup.py
-    - sleep 2
-    - bash scripts/run_with_uv.sh tests/test_manage_ymmsl.py
+    - chmod +x scripts/test_launcher_no_bins.sh
+    - bash scripts/test_launcher_no_bins.sh
 
 test_extension_linux:
   stage: test
-  image: debian:bookworm-slim
+  image: python:3.11
 
   script:
-    - bash scripts/launch_language_server.sh &
-    - sleep 2
-    #- bash scripts/run_with_uv.sh tests/test_lsp_startup.py
-    - bash scripts/run_with_uv.sh tests/test_manage_ymmsl.py
+    - chmod +x scripts/test_launcher.sh
+    - bash scripts/test_launcher.sh
 
-build_vsix:
+build:linux-x64:
   stage: build
-  image: node:22
+  image: python:3.11
+  tags:
+    - linux-runner
 
   script:
-    - rm -f *.vsix
-    - npm ci
-    - npm run compile
-    - npx vsce package
-    - mv ymmsl-language-support-*.vsix ymmsl-language-support.vsix
+    - chmod +x scripts/build_linux.sh
+    - bash scripts/build_linux.sh
 
   artifacts:
-    name: "ymmsl-language-support"
+    name: linux-x64
     paths:
-      - ymmsl-language-support.vsix
+      - artifacts/linux-x64/ymmsl-lsp
+    expire_in: 1 week
+
+build:windows-x64:
+  stage: build
+  tags:
+    - windows-runner
+
+  script:
+    - powershell -ExecutionPolicy Bypass -File scripts/build_windows.ps1
+
+  artifacts:
+    name: win32-x64
+    paths:
+      - artifacts/win32-x64/ymmsl-lsp.exe
+    expire_in: 1 week
+
+package_extension:
+  stage: package
+  image: node:22
+
+  needs:
+    - build:linux-x64
+    - build:windows-x64
+
+  script:
+    - chmod +x scripts/package_vsix.sh
+    - bash scripts/package_vsix.sh
+
+  artifacts:
+    name: ymmsl-language-support
+    paths:
+      - vscode/*.vsix
     expire_in: never
 
   only:

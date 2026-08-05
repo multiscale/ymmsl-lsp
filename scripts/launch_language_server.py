@@ -1,179 +1,132 @@
 #!/usr/bin/env python3
+"""
+Lightweight launcher for the packaged native YMMSL LSP server.
+
+Lookup order:
+
+1. --server-path
+2. YMMSL_LSP_PATH
+3. Bundled platform-specific executable
+
+The selected executable replaces this process via os.execv().
+"""
+
+from __future__ import annotations
+
+import argparse
 import os
-import shutil
-import subprocess
+import platform
 import sys
 from pathlib import Path
-import json
-from config import (
-    DATA_DIR,
-    MANAGED_BINARY,
-    SERVER_BINARY_NAME,
-    SERVER_SRC_DIR,
-    VENV_DIR,
-    SERVER_PYPROJECT_PATH,
-    WHEELHOUSE_DIR,
-)
-from util import get_uv_python_args, get_uv_binary
-import tomllib
+
+from config import BIN_DIR, SERVER_BINARY_NAME, SERVER_PATH_ENV_VAR
 
 
-def exec_process(executable: str | Path) -> None:
-    os.execv(str(executable), [str(executable), *sys.argv[1:]])
-
-
-def get_venv_python(venv_dir: str | Path) -> Path:
-    if os.name == "nt":
-        return Path(venv_dir) / "Scripts" / "python.exe"
-    return Path(venv_dir) / "bin" / "python"
-
-
-def install_from_wheelhouse(
-    uv_bin: str | Path, venv_dir: str | Path, wheelhouse_dir: Path
-) -> bool:
-    if not wheelhouse_dir.exists():
-        print(
-            f"[YMMSL Launcher] No bundled wheelhouse found at {wheelhouse_dir}",
-            file=sys.stderr,
-        )
-        return False
-
-    wheel_candidates = sorted(wheelhouse_dir.glob("*.whl"))
-    server_wheel = next(
-        (wheel for wheel in wheel_candidates if wheel.name.startswith("ymmsl_ls-")),
-        None,
+def parse_args() -> tuple[argparse.Namespace, list[str]]:
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument(
+        "--server-path",
+        default="",
+        help="Optional path to a custom YMMSL LSP executable.",
     )
 
-    if not server_wheel:
+    return parser.parse_known_args()
+
+
+def is_executable(path: Path) -> bool:
+    return path.is_file() and os.access(path, os.X_OK)
+
+
+def exec_process(executable: Path, args: list[str]) -> None:
+    try:
+        os.execv(str(executable), [str(executable), *args])
+    except OSError as exc:
         print(
-            f"[YMMSL Launcher] No server wheel found in bundled wheelhouse {wheelhouse_dir}",
+            f"ERROR: Failed to launch '{executable}': {exc}",
             file=sys.stderr,
         )
-        return False
+        raise SystemExit(1)
+
+
+def current_platform_dir() -> str | None:
+    system = platform.system().lower()
+    machine = platform.machine().lower()
+
+    if system == "windows":
+        platform_name = "win32"
+    elif system == "linux":
+        platform_name = "linux"
+    elif system == "darwin":
+        platform_name = "darwin"
+    else:
+        return None
+
+    if machine in {"x86_64", "amd64"}:
+        arch = "x64"
+    elif machine in {"aarch64", "arm64"}:
+        arch = "arm64"
+    else:
+        return None
+
+    return f"{platform_name}-{arch}"
+
+
+def bundled_binary_name() -> str:
+    if platform.system().lower() == "windows":
+        return f"{SERVER_BINARY_NAME}.exe"
+    return SERVER_BINARY_NAME
+
+
+def find_bundled_binary() -> Path | None:
+    platform_dir = current_platform_dir()
+    if platform_dir is None:
+        return None
+
+    candidate = BIN_DIR / platform_dir / bundled_binary_name()
+
+    return candidate if is_executable(candidate) else None
+
+
+def main() -> int:
+    args, forwarded_args = parse_args()
+
+    if args.server_path:
+        custom = Path(args.server_path)
+        if is_executable(custom):
+            exec_process(custom, forwarded_args)
+
+        print(
+            f"WARNING: Configured server path is not executable: {custom}",
+            file=sys.stderr,
+        )
+
+    override = os.environ.get(SERVER_PATH_ENV_VAR)
+    if override:
+        override_path = Path(override)
+
+        if is_executable(override_path):
+            exec_process(override_path, forwarded_args)
+
+        print(
+            f"WARNING: {SERVER_PATH_ENV_VAR} is set but not executable: {override_path}",
+            file=sys.stderr,
+        )
+
+    bundled = find_bundled_binary()
+    if bundled:
+        exec_process(bundled, forwarded_args)
 
     print(
-        f"[YMMSL Launcher] Installing from bundled wheelhouse {wheelhouse_dir} with --no-index",
+        "ERROR: No compatible YMMSL LSP server executable found.\n"
+        "Either:\n"
+        "  - install a release containing bundled binaries, or\n"
+        "  - provide --server-path, or\n"
+        f"  - set {SERVER_PATH_ENV_VAR}.\n",
         file=sys.stderr,
     )
-    subprocess.run(
-        [
-            str(uv_bin),
-            "-q",
-            "pip",
-            "install",
-            "--python",
-            str(venv_dir),
-            "--no-index",
-            "--find-links",
-            str(wheelhouse_dir),
-            str(server_wheel),
-        ],
-        check=True,
-    )
 
-    python_bin = get_venv_python(venv_dir)
-    result = subprocess.run(
-        [
-            str(python_bin),
-            "-c",
-            "import importlib.util; raise SystemExit(0 if importlib.util.find_spec('ymmsl_ls') else 1)",
-        ],
-        check=False,
-    )
-
-    if result.returncode != 0:
-        print(
-            "[YMMSL Launcher] Bundled wheelhouse installation did not produce a usable server environment",
-            file=sys.stderr,
-        )
-        return False
-
-    print(
-        "[YMMSL Launcher] Installed language server from bundled wheelhouse",
-        file=sys.stderr,
-    )
-    return True
-
-
-def install_from_source(uv_bin: str | Path, venv_dir: str | Path) -> None:
-    print(
-        "[YMMSL Launcher] Falling back to source-based installation",
-        file=sys.stderr,
-    )
-    subprocess.run(
-        [
-            str(uv_bin),
-            "-q",
-            "pip",
-            "install",
-            "--python",
-            str(venv_dir),
-            str(SERVER_SRC_DIR),
-        ],
-        check=True,
-    )
-
-
-def bootstrap() -> None:
-    uv_bin = get_uv_binary()
-
-    if not SERVER_SRC_DIR.exists():
-        raise FileNotFoundError(f"Server directory not found: {SERVER_SRC_DIR}")
-
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-
-    if VENV_DIR.exists():
-        print(
-            f"[YMMSL Launcher] Removing old venv: {VENV_DIR}",
-            file=sys.stderr,
-        )
-        shutil.rmtree(VENV_DIR)
-
-    subprocess.run(
-        [str(uv_bin), "-q", "venv", str(VENV_DIR), *get_uv_python_args()],
-        check=True,
-    )
-
-    if install_from_wheelhouse(uv_bin, VENV_DIR, WHEELHOUSE_DIR):
-        return
-
-    install_from_source(uv_bin, VENV_DIR)
-
-
-def get_source_server_version() -> str:
-    data = tomllib.loads(SERVER_PYPROJECT_PATH.read_text(encoding="utf-8"))
-    return data["project"]["version"]
-
-
-def main() -> None:
-    override = os.environ.get("YMMSL_LSP_PATH")
-
-    if override and os.access(override, os.X_OK):
-        exec_process(override)
-
-    system_bin = shutil.which(SERVER_BINARY_NAME)
-
-    if system_bin and Path(system_bin).resolve() != MANAGED_BINARY.resolve():
-        exec_process(system_bin)
-
-    if MANAGED_BINARY.exists():
-        print(
-            f"[YMMSL Launcher] Starting existing managed server from {MANAGED_BINARY}",
-            file=sys.stderr,
-        )
-        exec_process(MANAGED_BINARY)
-
-    bootstrap()
-
-    if MANAGED_BINARY.exists():
-        print(
-            f"[YMMSL Launcher] Starting managed server from {MANAGED_BINARY}",
-            file=sys.stderr,
-        )
-        exec_process(MANAGED_BINARY)
-
-    raise RuntimeError(f"Binary missing after installation: {MANAGED_BINARY}")
+    return 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
