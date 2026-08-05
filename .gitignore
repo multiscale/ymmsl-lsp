@@ -8,3 +8,4 @@ __pycache__/
 *.vsix
 .*
 editors/generated
+artifacts/
