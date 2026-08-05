@@ -49,7 +49,7 @@ package_extension:
   artifacts:
     name: ymmsl-language-support
     paths:
-      - vscode/*.vsix
+      - *.vsix
     expire_in: never
 
   only:
