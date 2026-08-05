@@ -41,11 +41,9 @@ def exec_process(executable: Path, args: list[str]) -> None:
     try:
         os.execv(str(executable), [str(executable), *args])
     except OSError as exc:
-        print(
+        raise Exception(
             f"ERROR: Failed to launch '{executable}': {exc}",
-            file=sys.stderr,
         )
-        raise SystemExit(1)
 
 
 def current_platform_dir() -> str | None:
@@ -95,10 +93,7 @@ def main() -> int:
         if is_executable(custom):
             exec_process(custom, forwarded_args)
 
-        print(
-            f"WARNING: Configured server path is not executable: {custom}",
-            file=sys.stderr,
-        )
+        raise Exception(f"WARNING: Configured server path is not executable: {custom}")
 
     override = os.environ.get(SERVER_PATH_ENV_VAR)
     if override:
@@ -107,22 +102,20 @@ def main() -> int:
         if is_executable(override_path):
             exec_process(override_path, forwarded_args)
 
-        print(
+        raise Exception(
             f"WARNING: {SERVER_PATH_ENV_VAR} is set but not executable: {override_path}",
-            file=sys.stderr,
         )
 
     bundled = find_bundled_binary()
     if bundled:
         exec_process(bundled, forwarded_args)
 
-    print(
+    raise Exception(
         "ERROR: No compatible YMMSL LSP server executable found.\n"
         "Either:\n"
         "  - install a release containing bundled binaries, or\n"
         "  - provide --server-path, or\n"
         f"  - set {SERVER_PATH_ENV_VAR}.\n",
-        file=sys.stderr,
     )
 
     return 1
