@@ -43,11 +43,6 @@ package_extension:
       artifacts: true
 
   script:
-    - cp artifacts/linux-x64/ymmsl-lsp /bin/linux-x64/ymmsl-lsp
-    - chmod +x vscode/bin/linux-x64/ymmsl-lsp
-
-    - test -x vscode/bin/linux-x64/ymmsl-lsp
-
     - chmod +x scripts/package_vsix.sh
     - bash scripts/package_vsix.sh
 
