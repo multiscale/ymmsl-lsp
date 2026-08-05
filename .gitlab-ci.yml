@@ -38,19 +38,6 @@ build:linux-x64:
       - artifacts/linux-x64/ymmsl-lsp
     expire_in: 1 week
 
-build:windows-x64:
-  stage: never
-  tags:
-    - windows-runner
-
-  script:
-    - powershell -ExecutionPolicy Bypass -File scripts/build_windows.ps1
-
-  artifacts:
-    name: win32-x64
-    paths:
-      - artifacts/win32-x64/ymmsl-lsp.exe
-    expire_in: 1 week
 
 package_extension:
   stage: package
