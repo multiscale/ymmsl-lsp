@@ -1,14 +1,11 @@
 #!/usr/bin/env bash
 set -euxo pipefail
 
-mkdir -p vscode/bin/linux-x64
-mkdir -p vscode/bin/win32-x64
+mkdir -p bin/linux-x64
+cp artifacts/linux-x64/ymmsl-lsp bin/linux-x64/ymmsl-lsp
+chmod +x bin/linux-x64/ymmsl-lsp
 
-cp artifacts/linux-x64/ymmsl-lsp \
-   bin/linux-x64/ymmsl-lsp
-
-cp artifacts/win32-x64/ymmsl-lsp.exe \
-   bin/win32-x64/ymmsl-lsp.exe
+test -x bin/linux-x64/ymmsl-lsp
 
 npm ci --no-audit --no-fund
 npm run compile
