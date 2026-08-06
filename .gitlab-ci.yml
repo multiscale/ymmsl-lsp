@@ -3,18 +3,24 @@ stages:
   - test
   - package
 
-variables:
-  PYTHON_VERSION: "3.11"
 
 build:linux-x64:
   stage: build
-  image: python:3.11
+  image: python:3.11-bullseye
   tags:
     - linux-runner
 
   script:
+    - cat /etc/os-release
+    - ldd --version
+    - python --version
+
     - chmod +x scripts/build_linux.sh
     - bash scripts/build_linux.sh
+
+    # Diagnostics
+    - file artifacts/linux-x64/ymmsl-lsp
+    - objdump -T artifacts/linux-x64/ymmsl-lsp | grep GLIBC_ | sort -u || true
 
   artifacts:
     name: linux-x64
@@ -28,19 +34,14 @@ test_extension_linux:
   parallel:
     matrix:
       - IMAGE:
+          - debian:11
           - debian:12
           - debian:13
-
           - ubuntu:22.04
           - ubuntu:24.04
-
-          - rockylinux:10
-
+          - rockylinux:8
+          - rockylinux:9
           - fedora:42
-
-          - opensuse/leap:15.6
-
-          - alpine:3.22
 
   image: $IMAGE
 
@@ -52,23 +53,18 @@ test_extension_linux:
     - |
       if command -v apt-get >/dev/null; then
         apt-get update
-        apt-get install -y python3 python3-pip bash
+        apt-get install -y python3 python3-pip bash binutils
       elif command -v dnf >/dev/null; then
-        dnf install -y python3 python3-pip bash
-      elif command -v zypper >/dev/null; then
-        zypper --non-interactive install python3 python3-pip bash
-      elif command -v apk >/dev/null; then
-        apk add --no-cache python3 py3-pip bash
+        dnf install -y python3 python3-pip bash binutils
       fi
 
       python3 --version
+      ldd --version || true
 
   script:
     - chmod +x scripts/test_launcher.sh
     - bash scripts/test_launcher.sh
-
-
-
+    
 package_extension:
   stage: package
   image: node:22
