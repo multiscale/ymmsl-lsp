@@ -12,7 +12,6 @@ dnf install -y \
     gcc \
     gcc-c++ \
     make \
-    patchelf \
     findutils \
     binutils
 
