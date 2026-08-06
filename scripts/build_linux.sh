@@ -5,6 +5,8 @@ echo "=== OS ==="
 cat /etc/os-release
 
 echo "=== Install build dependencies ==="
+dnf install -y epel-release
+
 dnf install -y \
     python3.11 \
     python3.11-devel \
@@ -12,6 +14,7 @@ dnf install -y \
     gcc \
     gcc-c++ \
     make \
+    patchelf \
     findutils \
     binutils
 
