@@ -7,12 +7,7 @@ stages:
 build:linux-x64:
   stage: build
   image: rockylinux:9
-  before_script:
-    - dnf install -y python3.11 python3.11-pip gcc gcc-c++ make
-    - alternatives --set python3 /usr/bin/python3.11 || true
-    - python3 --version
-    - ldd --version
-    
+
   script:
     - chmod +x scripts/build_linux.sh
     - bash scripts/build_linux.sh
@@ -22,7 +17,7 @@ build:linux-x64:
     paths:
       - artifacts/linux-x64/ymmsl-lsp
     expire_in: 1 week
-
+    
 test_extension_linux:
   stage: test
 
