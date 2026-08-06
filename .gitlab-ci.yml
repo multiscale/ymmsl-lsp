@@ -6,21 +6,16 @@ stages:
 
 build:linux-x64:
   stage: build
-  image: python:3.11-bullseye
-  tags:
-    - linux-runner
+  image: debian:12
+
+  before_script:
+    - apt-get update
+    - apt-get install -y python3.11 python3.11-venv python3-pip
 
   script:
-    - cat /etc/os-release
-    - ldd --version
-    - python --version
-
+    - python3.11 --version
     - chmod +x scripts/build_linux.sh
     - bash scripts/build_linux.sh
-
-    # Diagnostics
-    - file artifacts/linux-x64/ymmsl-lsp
-    - objdump -T artifacts/linux-x64/ymmsl-lsp | grep GLIBC_ | sort -u || true
 
   artifacts:
     name: linux-x64
