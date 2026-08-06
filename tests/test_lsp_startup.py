@@ -20,7 +20,17 @@ def receive(proc):
         line = proc.stdout.readline().decode("ascii")
 
         if not line:
-            raise RuntimeError("Language server closed stdout")
+            returncode = proc.poll()
+
+            stderr = ""
+            if proc.stderr is not None:
+                stderr = proc.stderr.read().decode("utf-8", errors="replace")
+
+            raise RuntimeError(
+                f"Language server closed stdout "
+                f"(returncode={returncode})\n\n"
+                f"stderr:\n{stderr}"
+            )
 
         if line == "\r\n":
             break
@@ -77,7 +87,8 @@ try:
         },
     )
 
-    receive(proc)
+    response = receive(proc)
+    assert response["id"] == 2
 
     send(
         proc,
@@ -89,10 +100,34 @@ try:
     )
 
     proc.wait(timeout=10)
-    assert proc.returncode == 0
+
+    if proc.returncode != 0:
+        stderr = (
+            proc.stderr.read().decode("utf-8", errors="replace") if proc.stderr else ""
+        )
+
+        raise RuntimeError(
+            f"Language server exited with code {proc.returncode}\n\n"
+            f"stderr:\n{stderr}"
+        )
 
     print("PASS: LSP initialize/shutdown cycle completed successfully")
+
+except Exception:
+    try:
+        stderr = (
+            proc.stderr.read().decode("utf-8", errors="replace") if proc.stderr else ""
+        )
+
+        if stderr.strip():
+            print("\n=== Language server stderr ===", file=sys.stderr)
+            print(stderr, file=sys.stderr)
+    except Exception:
+        pass
+
+    raise
 
 finally:
     if proc.poll() is None:
         proc.kill()
+        proc.wait()
