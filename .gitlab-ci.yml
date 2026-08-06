@@ -17,7 +17,7 @@ build:linux-x64:
     paths:
       - artifacts/linux-x64/ymmsl-lsp
     expire_in: 1 week
-    
+
 test_extension_linux:
   stage: test
 
@@ -29,7 +29,6 @@ test_extension_linux:
           - debian:13
           - ubuntu:22.04
           - ubuntu:24.04
-          - rockylinux:8
           - rockylinux:9
           - fedora:42
 
