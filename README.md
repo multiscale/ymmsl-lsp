@@ -1,11 +1,12 @@
 # YMMSL Language Support
 
-[Latest YMMSL Language Support Extension (.vsix)](
-https://gitlab.eufus.psnc.pl/g2kgustaff/ymmsl_ls/-/jobs/artifacts/main/raw/ymmsl-language-support.vsix?job=build_vsix)
+[Download the latest VS Code extension (.vsix)](https://gitlab.eufus.psnc.pl/g2kgustaff/ymmsl_ls/-/jobs/artifacts/main/raw/ymmsl-language-support.vsix?job=build_vsix)
 
-[VS Code installation tutorial](https a YMMSL Language Server Protocol (LSP) server built on top of the existing validation and consistency checks provided by https://github.com/multiscale/ymmsl-python.
+[VS Code installation tutorial](https://www.youtube.com/watch?v=nlHnlmtvjF4)
 
-The server enables IDEs and editors (e.g. VS Code, Emacs, and Neovim) to provide inline diagnostics and highlight validation errors directly in YMMSL files.
+YMMSL Language Support provides a Language Server Protocol (LSP) server built on top of the validation and consistency checks provided by [ymmsl-python](https://github.com/multiscale/ymmsl-python).
+
+The server enables IDEs and editors such as VS Code, Emacs, and Neovim to provide inline diagnostics and highlight validation errors directly in YMMSL files.
 
 # Installation
 
@@ -17,15 +18,15 @@ https://gitlab.eufus.psnc.pl/g2kgustaff/ymmsl_ls/-/jobs/artifacts/main/raw/artif
 
 Place the executable under `bin/` in the repository root.
 
-**Requirements**
+### Requirements
 
 - glibc >= 2.34
 
-If you use the VS Code extension, the executable is already packaged and ready to use.
+If you use the VS Code extension, the executable is already bundled and ready to use.
 
 ## Installing with pip
 
-If you are not using the VS Code extension, you must install the server yourself:
+If you are not using the VS Code extension, install the server manually:
 
 ```bash
 pip install server
@@ -33,28 +34,28 @@ pip install server
 
 This installs the `ymmsl-lsp` executable into your virtual environment's `bin/` directory.
 
-You must then expose its location through the `YMMSL_LSP_PATH` environment variable:
+Expose its location through the `YMMSL_LSP_PATH` environment variable:
 
 ```bash
 export YMMSL_LSP_PATH=/path/to/venv/bin/ymmsl-lsp
 ```
 
-# How to Use
+# Usage
 
-The LSP server is not very useful on its own and must be connected to an editor or IDE.
+The LSP server must be connected to an editor or IDE to be useful.
 
-You can:
+You can either:
 
 - Install the VS Code extension, or
-- Generate configuration files for Emacs and Neovim.
+- Generate configuration files for Emacs and Neovim
 
-To generate editor configurations:
+Generate editor configurations with:
 
 ```bash
 python scripts/generate_editor_configs.py
 ```
 
-Generated files will be written to:
+Generated files are written to:
 
 ```text
 editors/generated/
@@ -90,7 +91,7 @@ Alternatively, start Emacs and load the file manually:
 M-x load-file
 ```
 
-and select:
+Select:
 
 ```text
 editors/generated/ymmsl-mode_emacs.el
@@ -98,7 +99,7 @@ editors/generated/ymmsl-mode_emacs.el
 
 ### Permanent installation
 
-Copy or symlink the file into your Emacs configuration and load it from your `init.el`:
+Copy or symlink the file into your Emacs configuration and load it from `init.el`:
 
 ```elisp
 (add-to-list 'load-path "/path/to/editors/generated")
@@ -115,22 +116,20 @@ The generated file `ymmsl-nvim.lua` provides YMMSL language support for Neovim.
 
 ### Quick test
 
-Start Neovim and source the generated configuration:
-
 ```bash
 nvim -c "source editors/generated/ymmsl-nvim.lua"
 ```
 
 ### Permanent installation
 
-Install the plugin by copying it into Neovim's plugin directory:
+Copy the plugin into Neovim's plugin directory:
 
 ```bash
 mkdir -p ~/.config/nvim/plugin
 cp editors/generated/ymmsl-nvim.lua ~/.config/nvim/plugin/
 ```
 
-Alternatively, create a symbolic link:
+Or create a symbolic link:
 
 ```bash
 mkdir -p ~/.config/nvim/plugin
@@ -144,7 +143,7 @@ Neovim will automatically load the plugin on startup.
 
 The Python validator resolves imported YMMSL modules using the `YMMSL_PATH` environment variable.
 
-When a YMMSL file imports another module, the validator searches the directories listed in `YMMSL_PATH`. If an import cannot be resolved, ensure that `YMMSL_PATH` points to the directory (or directories) containing the required YMMSL modules.
+When a YMMSL file imports another module, the validator searches the directories listed in `YMMSL_PATH`. If an import cannot be resolved, ensure that `YMMSL_PATH` points to the directory or directories containing the required YMMSL modules.
 
 Example:
 
