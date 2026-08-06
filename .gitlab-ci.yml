@@ -6,16 +6,18 @@ stages:
 
 build:linux-x64:
   stage: build
-  image: debian:12
-
-  before_script:
-    - apt-get update
-    - apt-get install -y python3.11 python3.11-venv python3-pip
+  image: python:3.11-bookworm
 
   script:
-    - python3.11 --version
     - chmod +x scripts/build_linux.sh
     - bash scripts/build_linux.sh
+
+  artifacts:
+    name: linux-x64
+    paths:
+      - artifacts/linux-x64/ymmsl-lsp
+    expire_in: 1 week
+
 
   artifacts:
     name: linux-x64
