@@ -3,7 +3,7 @@
     "repository": "https://gitlab.eufus.psnc.pl/g2kgustaff/ymmsl_ls",
     "displayName": "YMMSL",
     "description": "Language support, syntax highlighting, validation, and quick fixes for YMMSL.",
-    "version": "0.0.0",
+    "version": "0.1.0",
     "publisher": "kristoffergustafsson",
     "files": [
         "bin/**",
@@ -50,10 +50,6 @@
             {
                 "command": "ymmsl.showEnvironmentInfo",
                 "title": "YMMSL: Show Environment Information"
-            },
-            {
-                "command": "ymmsl.changeYmmslVersion",
-                "title": "YMMSL: Change YMMSL version"
             }
         ],
         "configuration": {
