@@ -35,15 +35,7 @@ class Errors(Enum):
         r"(?P<component>.*?), or is not an O_I or O_F port\.$"
     )
 
-    RECEIVING_MODEL_PORT_MISSING = re.compile(
-        r"^Conduit (?P<conduit>.*?) refers to an incoming model port "
-        r"(?P<port>.*?) that does not exist\.$"
-    )
 
-    RECEIVING_COMPONENT_MISSING = re.compile(
-        r"^Conduit (?P<conduit>.*?) refers to a component named "
-        r"(?P<component>.*?), which is not present in the model\.$"
-    )
 
     RECEIVING_PORT_MISSING_OR_WRONG_TYPE = re.compile(
         r"^Conduit (?P<conduit>.*?) refers to a receiving port named "
@@ -292,25 +284,6 @@ def handle_sending_port_missing_or_wrong_type(
         from_comp(msg, context.current_model, context.configured_path, component),
     ]
 
-
-@dispatcher.register(Errors.RECEIVING_MODEL_PORT_MISSING)
-def handle_receiving_model_port_missing(
-    msg: str,
-    groups: dict[str, str],
-    context: Context,
-) -> Diagnostic | list[Diagnostic]:
-    assert context.current_model
-    return from_conduit(msg, context, *parse_conduit(groups["conduit"]))
-
-
-@dispatcher.register(Errors.RECEIVING_COMPONENT_MISSING)
-def handle_receiving_component_missing(
-    msg: str,
-    groups: dict[str, str],
-    context: Context,
-) -> Diagnostic | list[Diagnostic]:
-    assert context.current_model
-    return from_conduit(msg, context, *parse_conduit(groups["conduit"]))
 
 
 @dispatcher.register(Errors.RECEIVING_PORT_MISSING_OR_WRONG_TYPE)
