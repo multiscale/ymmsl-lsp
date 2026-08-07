@@ -2,10 +2,10 @@ from pathlib import Path
 from urllib.parse import urlparse
 from urllib.request import url2pathname
 
-from pygls.lsp.server import LanguageServer
-
 from lsprotocol.types import (
     Diagnostic as LspDiagnostic,
+)
+from lsprotocol.types import (
     DiagnosticSeverity,
     DidChangeTextDocumentParams,
     DidOpenTextDocumentParams,
@@ -14,6 +14,7 @@ from lsprotocol.types import (
     PublishDiagnosticsParams,
     Range,
 )
+from pygls.lsp.server import LanguageServer
 
 from .linter import validate_text
 

@@ -3,20 +3,22 @@
 import json
 import subprocess
 import sys
+from typing import Any
 
 
-def send(proc, message):
+def send(proc: subprocess.Popen[bytes], message: Any):
     body = json.dumps(message).encode("utf-8")
     header = f"Content-Length: {len(body)}\r\n\r\n".encode("ascii")
-
+    assert proc.stdin
     proc.stdin.write(header + body)
     proc.stdin.flush()
 
 
-def receive(proc):
+def receive(proc: subprocess.Popen[bytes]):
     headers = {}
-
+    assert proc.stdout
     while True:
+
         line = proc.stdout.readline().decode("ascii")
 
         if not line:
@@ -113,19 +115,15 @@ try:
 
     print("PASS: LSP initialize/shutdown cycle completed successfully")
 
-except Exception:
-    try:
-        stderr = (
-            proc.stderr.read().decode("utf-8", errors="replace") if proc.stderr else ""
-        )
+except Exception as e:
 
-        if stderr.strip():
-            print("\n=== Language server stderr ===", file=sys.stderr)
-            print(stderr, file=sys.stderr)
-    except Exception:
-        pass
+    stderr = proc.stderr.read().decode("utf-8", errors="replace") if proc.stderr else ""
 
-    raise
+    if stderr.strip():
+        print("\n=== Language server stderr ===", file=sys.stderr)
+        print(e, file=sys.stderr)
+        print(stderr, file=sys.stderr)
+
 
 finally:
     if proc.poll() is None:

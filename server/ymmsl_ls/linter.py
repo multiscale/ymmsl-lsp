@@ -1,28 +1,19 @@
 from __future__ import annotations
 
+import inspect
 import json
 import os
-import re
 import sys
-import traceback
-import inspect
-
-from collections import defaultdict
-from dataclasses import asdict, dataclass
+from dataclasses import asdict
 from pathlib import Path
 from types import TracebackType
-from typing import Any, Callable, IO, Literal, List, Optional, Tuple, Type
+from typing import Any
 
 import yaml
-import yatiml
 import ymmsl
+from ymmsl import v0_1, v0_2
 
-from yatiml.constructors import Constructor
-from ymmsl import io, v0_1, v0_2
-from ymmsl.document import Document
-from ymmsl.io import _dump
-
-from .errors_dispatcher import dispatcher, Context
+from .errors_dispatcher import Context, dispatcher
 from .util import Diagnostic, node_of
 
 # -----------------------------------------------------------------------------
@@ -49,24 +40,24 @@ def exception_path(exc: BaseException) -> list:
     return path
 
 
-def get_exception_object_trace() -> List:
+def get_exception_object_trace() -> list:
     """Returns a list of object instances (self) involved in the current
     exception's call stack, ordered from the outermost call to the object
     that raised the exception.
     """
-    exc_info: Tuple[
-        Optional[Type[BaseException]],
-        Optional[BaseException],
-        Optional[TracebackType],
+    exc_info: tuple[
+        type[BaseException] | None,
+        BaseException | None,
+        TracebackType | None,
     ] = sys.exc_info()
 
-    exc_traceback: Optional[TracebackType] = exc_info[2]
+    exc_traceback: TracebackType | None = exc_info[2]
     if not exc_traceback:
         return []
 
-    object_trace: List[Any] = []
+    object_trace: list[Any] = []
 
-    frames: List[inspect.FrameInfo] = inspect.getinnerframes(exc_traceback)
+    frames: list[inspect.FrameInfo] = inspect.getinnerframes(exc_traceback)
 
     for frame_info in frames:
         frame = frame_info.frame
@@ -240,4 +231,11 @@ def validate_text(conf_serial: str, path: Path) -> list[Diagnostic]:
 if __name__ == "__main__":
     file_path = sys.argv[1] if len(sys.argv) > 1 else ""
 
-    print(json.dumps([asdict(d) for d in validate_text(Path(file_path).read_text(), Path(file_path))]))
+    print(
+        json.dumps(
+            [
+                asdict(d)
+                for d in validate_text(Path(file_path).read_text(), Path(file_path))
+            ]
+        )
+    )

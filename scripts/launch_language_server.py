@@ -16,7 +16,6 @@ from __future__ import annotations
 import argparse
 import os
 import platform
-import sys
 from pathlib import Path
 
 from config import BIN_DIR, SERVER_BINARY_NAME, SERVER_PATH_ENV_VAR
@@ -117,8 +116,6 @@ def main() -> int:
         "  - provide --server-path, or\n"
         f"  - set {SERVER_PATH_ENV_VAR}.\n",
     )
-
-  
 
 
 if __name__ == "__main__":

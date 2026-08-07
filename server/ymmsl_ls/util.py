@@ -1,29 +1,12 @@
 from __future__ import annotations
 
-import json
-import os
 import re
-import sys
 import traceback
-import inspect
+from dataclasses import dataclass
+from typing import Any, Literal
 
-from collections import defaultdict
-from dataclasses import asdict, dataclass
-from pathlib import Path
-from types import TracebackType
-from typing import Any, Callable, IO, Literal, List, Optional, Tuple, Type
-
-
-import yatiml
-import ymmsl
-
-from ymmsl import io, v0_1, v0_2
-from ymmsl.document import Document
-from ymmsl.io import _dump
-
-
-from yatiml.constructors import Constructor
 import yaml
+from yatiml.constructors import Constructor
 
 old_call = Constructor.__call__
 _NODE_REGISTRY: dict[int, yaml.Node] = {}
@@ -119,7 +102,7 @@ class Diagnostic:
         cls,
         message: str,
         configured_path: str | None = None,
-    ) -> "Diagnostic":
+    ) -> Diagnostic:
         return cls(
             message=append_import_troubleshooting(
                 message,
@@ -132,7 +115,7 @@ class Diagnostic:
         cls,
         exc: Exception,
         configured_path: str | None = None,
-    ) -> "Diagnostic":
+    ) -> Diagnostic:
         message = append_import_troubleshooting(
             str(exc),
             configured_path,
@@ -150,7 +133,7 @@ class Diagnostic:
         node: yaml.Node,
         configured_path: str | None = None,
         header_only: bool = True,
-    ) -> "Diagnostic":
+    ) -> Diagnostic:
         message = append_import_troubleshooting(
             str(exc),
             configured_path,
@@ -170,7 +153,7 @@ class Diagnostic:
     @classmethod
     def on_line(
         cls, line: int, exc: Exception | str, configured_path: str
-    ) -> "Diagnostic":
+    ) -> Diagnostic:
         message = append_import_troubleshooting(
             str(exc),
             configured_path,
@@ -178,8 +161,7 @@ class Diagnostic:
         return Diagnostic(message, line, 0, line, 1000)
 
 
-import re
-from ymmsl import v0_2
+
 
 _CONDUIT_RE = re.compile(r"^Conduit\((?P<sender>.*?) -> (?P<receiver>.*?)\)$")
 

@@ -1,6 +1,4 @@
 from pathlib import Path
-import os
-
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -16,4 +14,3 @@ LICENSES_DIR = REPO_ROOT / "LICENSES"
 
 # Launcher
 LAUNCHER_PATH = REPO_ROOT / "scripts" / "launch_language_server.sh"
-

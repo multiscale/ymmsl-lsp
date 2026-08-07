@@ -1,4 +1,3 @@
-from pathlib import Path
 
 from config import GENERATED_DIR, LAUNCHER_PATH, TEMPLATES_DIR
 

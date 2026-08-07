@@ -1,12 +1,13 @@
 import re
+import traceback
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Callable
+from typing import Any, TypeAlias
 
-from .util import Diagnostic, parse_conduit, node_of
 from ymmsl import v0_2
-from typing import TypeAlias
-import traceback
+
+from .util import Diagnostic, node_of, parse_conduit
 
 
 @dataclass(slots=True)
@@ -163,7 +164,7 @@ class ErrorDispatcher:
                         context,
                     )
                     return d if isinstance(d, list) else [d]
-                except Exception as e:
+                except Exception:
                     exc = traceback.format_exc()
                     break
 
@@ -345,7 +346,6 @@ def handle_implementation_not_found(
     context: Context,
 ) -> Diagnostic:
     component = groups["component"]
-    implementation = groups["implementation"]
     model_name, comp_name = component.split(".")
     model = context.conf.models[v0_2.Reference(model_name)]
     comp = model.components[v0_2.Reference(comp_name)]
@@ -425,7 +425,6 @@ def handle_component_missing_resource_request(
     groups: dict[str, str],
     context: Context,
 ) -> Diagnostic | list[Diagnostic]:
-    component = groups["component"]
 
     recourses_index = next(
         (
@@ -439,7 +438,7 @@ def handle_component_missing_resource_request(
 
 
 def from_resource(msg: str, context: Context, comp_ref: str) -> Diagnostic:
-    if v0_2.Reference(comp_ref) not in context.conf.resources.keys():
+    if v0_2.Reference(comp_ref) not in context.conf.resources:
         raise Exception(
             f"ResourceRequirement for component {comp_ref} could not be found in {context.conf.resources.keys()}"
         )
@@ -466,7 +465,6 @@ def handle_non_mpi_implementation_mpi_resources(
     context: Context,
 ) -> Diagnostic | list[Diagnostic]:
     component = groups["component"]
-    implementation = groups["implementation"]
 
     return from_resource(msg, context, component)
 
