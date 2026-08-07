@@ -158,3 +158,10 @@ export YMMSL_PATH=/path/one:/path/two:/path/three
 ```
 
 This works similarly to `PATH` and `PYTHONPATH`.
+
+## License
+
+This repository, including its complete commit history, is licensed under
+the European Union Public Licence (EUPL) v1.2.
+
+See the LICENSE file for the full license text.
