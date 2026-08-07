@@ -16,9 +16,14 @@ from lsprotocol.types import (
 )
 from pygls.lsp.server import LanguageServer
 
-from .linter import validate_text
+from .linter import validate_text_helper
+from typing import Literal
+import tomllib
 
-server = LanguageServer("ymmsl-language-server", "0.0.0")
+pyproject = Path(__file__).parent.parent / "pyproject.toml"
+with pyproject.open("rb") as f:
+    version = str(tomllib.load(f)["project"]["version"])
+server = LanguageServer("ymmsl-language-server", version)
 
 
 def uri_to_path(uri: str) -> Path:
@@ -27,29 +32,24 @@ def uri_to_path(uri: str) -> Path:
     return Path(url2pathname(parsed.path))
 
 
-def to_lsp_severity(value: str) -> DiagnosticSeverity:
-    mapping = {
-        "error": DiagnosticSeverity.Error,
-        "warning": DiagnosticSeverity.Warning,
-        "info": DiagnosticSeverity.Information,
-    }
-
-    return mapping.get(
-        value.lower(),
-        DiagnosticSeverity.Error,
-    )
+def to_lsp_severity(value: Literal["error", "warning", "info"]) -> DiagnosticSeverity:
+    match value:
+        case "error":
+            return DiagnosticSeverity.Error
+        case "warning":
+            return DiagnosticSeverity.Warning
+        case "info":
+            return DiagnosticSeverity.Information
 
 
 def publish_validation(
     ls: LanguageServer,
     uri: str,
 ) -> None:
-    # Get the live, in-memory text buffer for unsaved changes
     doc = ls.workspace.get_text_document(uri)
     path = uri_to_path(uri)
 
-    # Pass the live buffer doc.source instead of reading stale bytes off disk
-    results = validate_text(doc.source, path=path)
+    results = validate_text_helper(doc.source, path)
 
     diagnostics: list[LspDiagnostic] = []
 

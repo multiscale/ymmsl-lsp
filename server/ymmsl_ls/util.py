@@ -8,6 +8,7 @@ from typing import Any, Literal
 import yaml
 from yatiml.constructors import Constructor
 
+# Monkey patch to register nodes to objects
 old_call = Constructor.__call__
 _NODE_REGISTRY: dict[int, yaml.Node] = {}
 
@@ -31,7 +32,7 @@ Constructor.__call__ = patched_call
 
 def node_of(obj: Any) -> yaml.Node:
     node = _NODE_REGISTRY.get(id(obj))
-    assert node
+    assert node, f"{obj} has no node associated with it"
     return node
 
 
@@ -159,8 +160,6 @@ class Diagnostic:
             configured_path,
         )
         return Diagnostic(message, line, 0, line, 1000)
-
-
 
 
 _CONDUIT_RE = re.compile(r"^Conduit\((?P<sender>.*?) -> (?P<receiver>.*?)\)$")

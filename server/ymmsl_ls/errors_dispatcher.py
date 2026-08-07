@@ -13,7 +13,7 @@ from .util import Diagnostic, node_of, parse_conduit
 @dataclass(slots=True)
 class Context:
     conf: v0_2.Configuration
-    seralized_conf: str
+    serialized_conf: str
     configured_path: str
     imports_line: int
     current_model: v0_2.Model | None = None
@@ -35,8 +35,6 @@ class Errors(Enum):
         r"(?P<port>.*?), which is not present on sending component "
         r"(?P<component>.*?), or is not an O_I or O_F port\.$"
     )
-
-
 
     RECEIVING_PORT_MISSING_OR_WRONG_TYPE = re.compile(
         r"^Conduit (?P<conduit>.*?) refers to a receiving port named "
@@ -197,7 +195,7 @@ def from_conduit(
 ) -> list[Diagnostic]:
     assert context.current_model
     node = node_of(context.current_model)
-    rows_conf = context.seralized_conf.split("\n")
+    rows_conf = context.serialized_conf.split("\n")
 
     model_raw = rows_conf[node.start_mark.line : node.end_mark.line]
 
@@ -286,7 +284,6 @@ def handle_sending_port_missing_or_wrong_type(
     ]
 
 
-
 @dispatcher.register(Errors.RECEIVING_PORT_MISSING_OR_WRONG_TYPE)
 def handle_receiving_port_missing_or_wrong_type(
     msg: str,
@@ -350,7 +347,7 @@ def handle_implementation_not_found(
     model = context.conf.models[v0_2.Reference(model_name)]
     comp = model.components[v0_2.Reference(comp_name)]
     node = node_of(comp)
-    lines = context.seralized_conf.splitlines()[
+    lines = context.serialized_conf.splitlines()[
         node.start_mark.line : node.end_mark.line
     ]
     line_number = next(
@@ -369,7 +366,7 @@ def handle_implementation_not_found(
 def from_ci(
     msg: str, context: Context, comp_ref: str, impl: str | None = None
 ) -> Diagnostic:
-    lines = context.seralized_conf.splitlines()
+    lines = context.serialized_conf.splitlines()
     ci_header_index = next(
         i for i, l in enumerate(lines) if l.strip() == "custom_implementations:"
     )
@@ -394,7 +391,7 @@ def handle_custom_implementation_invalid_path(
     component = groups["component"]
 
     d = from_ci(msg, context, component)
-    d.column = context.seralized_conf.splitlines()[d.line].index(component)
+    d.column = context.serialized_conf.splitlines()[d.line].index(component)
     d.endColumn = d.column + len(component)
     return d
 
@@ -408,7 +405,7 @@ def handle_too_many_inconsistent_settings(
     index = next(
         (
             i
-            for i, l in enumerate(context.seralized_conf.splitlines())
+            for i, l in enumerate(context.serialized_conf.splitlines())
             if l.strip() == "settings:"
         ),
         None,
@@ -429,7 +426,7 @@ def handle_component_missing_resource_request(
     recourses_index = next(
         (
             i
-            for i, l in enumerate(context.seralized_conf.splitlines())
+            for i, l in enumerate(context.serialized_conf.splitlines())
             if l.strip() == "recourses:"
         ),
         0,
@@ -474,7 +471,7 @@ def find_import(
     implementation: str,
     module: str,
 ) -> tuple[int, str, int, int]:
-    for line_no, line in enumerate(context.seralized_conf.splitlines()):
+    for line_no, line in enumerate(context.serialized_conf.splitlines()):
         if "-" not in line:
             continue
 
@@ -552,7 +549,7 @@ def handle_custom_implementation_component_not_found(
     custom_implementation = groups["custom_implementation"]
     wrong_component = groups["wrong_component"]
     d = from_ci(msg, context, component_ref, custom_implementation)
-    d.column = context.seralized_conf.splitlines()[d.line].index(wrong_component)
+    d.column = context.serialized_conf.splitlines()[d.line].index(wrong_component)
     d.endColumn = d.column + len(wrong_component)
     return d
 
@@ -568,7 +565,7 @@ def handle_unknown_custom_implementation(
     custom_implementation = groups["custom_implementation"]
 
     d = from_ci(msg, context, f"{parent_component}.{component}", custom_implementation)
-    real_comp, real_impl = context.seralized_conf.splitlines()[d.line].split(":")
+    real_comp, real_impl = context.serialized_conf.splitlines()[d.line].split(":")
     d.column = len(real_comp) + real_impl.index(custom_implementation) + 1
     d.endColumn = d.column + len(real_comp)
     return d
@@ -585,6 +582,6 @@ def handle_unknown_custom_implementation_model(
     custom_implementation = groups["custom_implementation"]
 
     d = from_ci(msg, context, component_ref, custom_implementation)
-    d.column = context.seralized_conf.splitlines()[d.line].index(non_found_model)
+    d.column = context.serialized_conf.splitlines()[d.line].index(non_found_model)
     d.endColumn = d.column + len(non_found_model)
     return d

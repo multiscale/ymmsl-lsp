@@ -16,15 +16,6 @@ from ymmsl import v0_1, v0_2
 from .errors_dispatcher import Context, dispatcher
 from .util import Diagnostic, node_of
 
-# -----------------------------------------------------------------------------
-# YAtiML node registry monkey patch
-# -----------------------------------------------------------------------------
-
-
-# -----------------------------------------------------------------------------
-# Exception tracing helpers
-# -----------------------------------------------------------------------------
-
 
 def exception_path(exc: BaseException) -> list:
     path = []
@@ -40,7 +31,7 @@ def exception_path(exc: BaseException) -> list:
     return path
 
 
-def get_exception_object_trace() -> list:
+def get_exception_object_trace() -> list[Any]:
     """Returns a list of object instances (self) involved in the current
     exception's call stack, ordered from the outermost call to the object
     that raised the exception.
@@ -71,11 +62,6 @@ def get_exception_object_trace() -> list:
     return object_trace
 
 
-# -----------------------------------------------------------------------------
-# Validation helpers
-# -----------------------------------------------------------------------------
-
-
 def add_errors(
     obj: Any,
     all_error: dict[yaml.Node | None, list[str]],
@@ -85,19 +71,21 @@ def add_errors(
     all_error[node].extend(errors)
 
 
-# -----------------------------------------------------------------------------
-# Validation
-# -----------------------------------------------------------------------------
 def find_line(rows: list[str], header: str) -> int:
     return next((i for i, r in enumerate(rows) if r == header), 0)
 
 
-def validate_text(conf_serial: str, path: Path) -> list[Diagnostic]:
+def validate_text_helper(conf_serial: str, _: Path) -> list[Diagnostic]:
+    return validate_text(conf_serial)
+
+
+def validate_text(conf_serial: str) -> list[Diagnostic]:
     configured_path = os.environ.get("YMMSL_PATH", "").strip()
 
     try:
         conf = ymmsl.load(conf_serial)
     except Exception as exc:
+        # Loading error
         return [Diagnostic.from_exception(exc, configured_path)]
 
     if isinstance(conf, v0_1.PartialConfiguration):
@@ -108,7 +96,6 @@ def validate_text(conf_serial: str, path: Path) -> list[Diagnostic]:
 
             objects = get_exception_object_trace()
             for obj in objects[::-1]:
-                print(obj)
                 node = node_of(obj)
                 if node is not None:
                     break
@@ -135,6 +122,7 @@ def validate_text(conf_serial: str, path: Path) -> list[Diagnostic]:
             v0_2.resolve(v0_2.Reference([]), conf)
 
         except Exception as exc:
+            # Resolver errors
             diagnostics.extend(
                 dispatcher.dispatch(
                     str(exc),
@@ -157,6 +145,7 @@ def validate_text(conf_serial: str, path: Path) -> list[Diagnostic]:
             )
             return diagnostics
 
+        # Model errors
         for model in original_conf.models.values():
             for error in model.check_consistent():
                 diagnostics.extend(
@@ -235,7 +224,9 @@ if __name__ == "__main__":
         json.dumps(
             [
                 asdict(d)
-                for d in validate_text(Path(file_path).read_text(), Path(file_path))
+                for d in validate_text_helper(
+                    Path(file_path).read_text(), Path(file_path)
+                )
             ]
         )
     )
