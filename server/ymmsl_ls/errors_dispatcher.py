@@ -432,11 +432,18 @@ def handle_too_many_inconsistent_settings(
     groups: dict[str, str],
     context: Context,
 ) -> Diagnostic | list[Diagnostic]:
-    count = groups["count"]
-    implementation = groups["implementation"]
-    component = groups["component"]
+    index = next(
+        (
+            i
+            for i, l in enumerate(context.seralized_conf.splitlines())
+            if l.strip() == "settings:"
+        ),
+        None,
+    )
+    if index is None:
+        raise Exception("Could not find settings in configuration")
 
-    return Diagnostic(message=msg)
+    return Diagnostic.on_line(index, msg, context.configured_path)
 
 
 @dispatcher.register(Errors.COMPONENT_MISSING_RESOURCE_REQUEST)
