@@ -4,6 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ymmsl_ls"
+license = "EUPL-1.2"
 version = "0.0.2"
 description = "YMMSL linter and LSP server"
 readme = "README.md"

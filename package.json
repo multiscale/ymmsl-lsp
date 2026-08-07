@@ -1,6 +1,7 @@
 {
     "name": "ymmsl-language-support",
     "repository": "https://gitlab.eufus.psnc.pl/g2kgustaff/ymmsl_ls",
+    "license": "EUPL-1.2",
     "displayName": "YMMSL",
     "description": "Language support, syntax highlighting, validation, and quick fixes for YMMSL.",
     "version": "0.1.0",
@@ -16,7 +17,7 @@
     ],
     "author": {
         "name": "Kristoffer Gustafsson",
-        "email": "your.email@example.com"
+        "email": "krig@chalmers.se"
     },
     "engines": {
         "vscode": "^1.85.0"
