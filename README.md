@@ -161,6 +161,8 @@ This works similarly to `PATH` and `PYTHONPATH`.
 
 ## License
 
+Copyright © 2026 Kristoffer Gustafsson
+
 This repository, including its complete commit history, is licensed under
 the European Union Public Licence (EUPL) v1.2.
 
