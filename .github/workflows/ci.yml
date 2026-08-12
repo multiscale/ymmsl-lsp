@@ -4,11 +4,17 @@ on:
   push:
     branches:
       - main
+      - release-test
       - 'debug/**'
   pull_request:
     branches:
       - main
+      - release-test
       - 'debug/**'
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build-linux-x64:
@@ -90,6 +96,7 @@ jobs:
 
     if: |
       github.ref == 'refs/heads/main' ||
+      github.ref == 'refs/heads/release-test' ||
       startsWith(github.ref, 'refs/heads/debug/')
 
     steps:
@@ -119,7 +126,12 @@ jobs:
       - build-linux-x64
       - test-extension-linux
 
-    if: github.ref == 'refs/heads/main'
+    if: |
+      github.event_name == 'push' &&
+      (
+        github.ref == 'refs/heads/main' ||
+        github.ref == 'refs/heads/release-test'
+      )
 
     runs-on: ubuntu-latest
 
@@ -128,8 +140,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Download server artifact
         uses: actions/download-artifact@v4
@@ -148,14 +158,23 @@ jobs:
           )
           echo "server_version=$SERVER_VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Check tag
-        id: check
+      - name: Determine tag
+        id: tag
         run: |
-          TAG="server-v${{ steps.version.outputs.server_version }}"
+          if [ "${GITHUB_REF}" = "refs/heads/release-test" ]; then
+            echo "tag=testing-server-v${{ steps.version.outputs.server_version }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=server-v${{ steps.version.outputs.server_version }}" >> "$GITHUB_OUTPUT"
+          fi
 
-          git fetch --tags
+      - name: Check release
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.tag.outputs.tag }}"
 
-          if git rev-parse "$TAG" >/dev/null 2>&1; then
+          if gh release view "$TAG" >/dev/null 2>&1; then
             echo "release=false" >> "$GITHUB_OUTPUT"
           else
             echo "release=true" >> "$GITHUB_OUTPUT"
@@ -165,7 +184,7 @@ jobs:
         if: steps.check.outputs.release == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: server-v${{ steps.version.outputs.server_version }}
+          tag_name: ${{ steps.tag.outputs.tag }}
           generate_release_notes: true
           files: artifacts/linux-x64/ymmsl-lsp
 
@@ -174,7 +193,12 @@ jobs:
     needs:
       - package-extension
 
-    if: github.ref == 'refs/heads/main'
+    if: |
+      github.event_name == 'push' &&
+      (
+        github.ref == 'refs/heads/main' ||
+        github.ref == 'refs/heads/release-test'
+      )
 
     runs-on: ubuntu-latest
 
@@ -183,13 +207,12 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Download VSIX
         uses: actions/download-artifact@v4
         with:
           name: ymmsl-language-support
+          path: release-assets
 
       - name: Read extension version
         id: version
@@ -197,14 +220,23 @@ jobs:
           VERSION=$(jq -r .version package.json)
           echo "extension_version=$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Check tag
-        id: check
+      - name: Determine tag
+        id: tag
         run: |
-          TAG="extension-v${{ steps.version.outputs.extension_version }}"
+          if [ "${GITHUB_REF}" = "refs/heads/release-test" ]; then
+            echo "tag=testing-extension-v${{ steps.version.outputs.extension_version }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=extension-v${{ steps.version.outputs.extension_version }}" >> "$GITHUB_OUTPUT"
+          fi
 
-          git fetch --tags
+      - name: Check release
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.tag.outputs.tag }}"
 
-          if git rev-parse "$TAG" >/dev/null 2>&1; then
+          if gh release view "$TAG" >/dev/null 2>&1; then
             echo "release=false" >> "$GITHUB_OUTPUT"
           else
             echo "release=true" >> "$GITHUB_OUTPUT"
@@ -214,6 +246,6 @@ jobs:
         if: steps.check.outputs.release == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: extension-v${{ steps.version.outputs.extension_version }}
+          tag_name: ${{ steps.tag.outputs.tag }}
           generate_release_notes: true
-          files: "*.vsix"
+          files: release-assets/*.vsix
