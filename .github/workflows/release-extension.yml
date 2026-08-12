@@ -1,0 +1,103 @@
+name: Release VS Code extension
+
+on:
+  push:
+    tags:
+      - 'extension-v*'
+    branches:
+      - 'debug/**'
+
+  workflow_dispatch:
+    inputs:
+      server_tag:
+        description: Server release tag to bundle, for example server-v0.0.3
+        required: false
+        type: string
+
+      extension_version:
+        description: VS Code extension version, for example 0.1.1
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve release versions
+        id: versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_SERVER_TAG: ${{ inputs.server_tag }}
+          INPUT_EXTENSION_VERSION: ${{ inputs.extension_version }}
+        run: |
+          server_tag="$INPUT_SERVER_TAG"
+
+          if [[ -n "$server_tag" ]]; then
+            echo "Using supplied server release: $server_tag"
+          else
+            echo "No server release specified, using latest released server"
+
+            server_tag="$(gh release list \
+              --pattern 'server-v*' \
+              --limit 1 \
+              --json tagName \
+              --jq '.[0].tagName')"
+          fi
+
+          test -n "$server_tag"
+
+          extension_version="$INPUT_EXTENSION_VERSION"
+
+          if [[ -z "$extension_version" ]]; then
+            if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+              extension_version="${GITHUB_REF_NAME#extension-v}"
+            else
+              extension_version="0.0.0-dev"
+            fi
+          fi
+
+          test -n "$extension_version"
+
+          echo "server_tag=$server_tag" >> "$GITHUB_OUTPUT"
+          echo "extension_version=$extension_version" >> "$GITHUB_OUTPUT"
+          echo "release_tag=extension-v$extension_version" >> "$GITHUB_OUTPUT"
+
+      - name: Download server release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p artifacts/linux-x64
+
+          gh release download "${{ steps.versions.outputs.server_tag }}" \
+            --pattern ymmsl-lsp \
+            --dir artifacts/linux-x64
+
+          chmod +x artifacts/linux-x64/ymmsl-lsp
+
+      - name: Package extension
+        env:
+          VERSION: ${{ steps.versions.outputs.extension_version }}
+        run: bash scripts/package_vsix.sh
+
+      - name: Upload VSIX artifact
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: "*.vsix"
+
+      - name: Publish extension release
+        if: ${{ startsWith(github.ref, 'refs/tags/') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.versions.outputs.release_tag }}" \
+            "ymmsl-language-support-${{ steps.versions.outputs.extension_version }}.vsix" \
+            --title "YMMSL VS Code extension ${{ steps.versions.outputs.extension_version }}" \
+            --generate-notes

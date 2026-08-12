@@ -7,6 +7,8 @@ __pycache__/
 .DS_Store
 *.vsix
 .*
+!.github/
+!.github/workflows/
 editors/generated
 artifacts/
 bin/

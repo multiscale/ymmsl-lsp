@@ -1,0 +1,116 @@
+name: Release language server
+
+on:
+  push:
+    tags:
+      - 'server-v*'
+    branches:
+      - 'debug/**'
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: rockylinux:9
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Linux server
+        run: bash scripts/build_linux.sh
+
+      - name: Collect release assets
+        run: |
+          mkdir -p release-assets
+          cp artifacts/linux-x64/ymmsl-lsp release-assets/ymmsl-lsp
+
+      - name: Store test binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-test-binary
+          path: artifacts/linux-x64/ymmsl-lsp
+
+      - name: Store release outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-release-assets
+          path: release-assets/*
+
+  test:
+    needs: build
+
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - debian:12
+          - debian:13
+          - ubuntu:22.04
+          - ubuntu:24.04
+          - rockylinux:9
+          - fedora:42
+
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install test dependencies
+        run: |
+          if command -v apt-get >/dev/null; then
+            apt-get update
+            apt-get install -y python3 python3-pip bash binutils
+          elif command -v dnf >/dev/null; then
+            dnf install -y python3 python3-pip bash binutils
+          else
+            echo "Unsupported package manager" >&2
+            exit 1
+          fi
+
+          python3 --version
+          ldd --version || true
+
+      - name: Download server binary
+        uses: actions/download-artifact@v4
+        with:
+          name: server-test-binary
+          path: artifacts/linux-x64
+
+      - name: Test server startup
+        run: bash scripts/test_launcher.sh
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [build, test]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download build outputs
+        uses: actions/download-artifact@v4
+        with:
+          name: server-release-assets
+          path: release-assets
+
+      - name: Publish server release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            release-assets/ymmsl-lsp \
+            --title "YMMSL language server $GITHUB_REF_NAME" \
+            --generate-notes
+
+      - name: Publish matching extension release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          extension_version="0.1.${GITHUB_RUN_NUMBER}"
+
+          gh workflow run release-extension.yml \
+            --ref main \
+            -f server_tag="$GITHUB_REF_NAME" \
+            -f extension_version="$extension_version"
