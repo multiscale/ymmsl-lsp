@@ -11,6 +11,7 @@
         "scripts/**",
         "server/**",
         "vscode/**",
+        "node_modules/**",
         "README.md",
         "LICENSE"
     ],
