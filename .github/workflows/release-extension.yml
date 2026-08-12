@@ -44,16 +44,18 @@ jobs:
             echo "No server release specified, using latest released server"
 
             server_tag="$(gh release list \
-            --limit 100 \
-            --json tagName \
-            --jq '[.[] | select(.tagName | startswith("server-v"))] | first | .tagName')"
-
-          if [[ -z "$server_tag" || "$server_tag" == "null" ]]; then
-            echo "No server-v releases found"
-            exit 1
+              --json tagName \
+              --jq '[.[] | select(.tagName | startswith("server-v"))] | first | .tagName')"
           fi
 
-          test -n "$server_tag"
+          if [[ -z "$server_tag" ]]; then
+            if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+              echo "Release builds require a released server."
+              exit 1
+            fi
+
+            echo "Debug build will use a locally built server."
+          fi
 
           extension_version="$INPUT_EXTENSION_VERSION"
 
@@ -67,22 +69,32 @@ jobs:
 
           test -n "$extension_version"
 
+          echo "Bundling server release: $server_tag"
+          echo "Extension version: $extension_version"
+
           echo "server_tag=$server_tag" >> "$GITHUB_OUTPUT"
           echo "extension_version=$extension_version" >> "$GITHUB_OUTPUT"
           echo "release_tag=extension-v$extension_version" >> "$GITHUB_OUTPUT"
 
-      - name: Download server release
+      - name: Obtain server binary
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p artifacts/linux-x64
 
-          gh release download "${{ steps.versions.outputs.server_tag }}" \
-            --pattern ymmsl-lsp \
-            --dir artifacts/linux-x64
+          if [[ -n "${{ steps.versions.outputs.server_tag }}" ]]; then
+            echo "Downloading released server: ${{ steps.versions.outputs.server_tag }}"
+
+            gh release download "${{ steps.versions.outputs.server_tag }}" \
+              --pattern ymmsl-lsp \
+              --dir artifacts/linux-x64
+          else
+            echo "No server release available, building locally"
+
+            bash scripts/build_linux.sh
+          fi
 
           chmod +x artifacts/linux-x64/ymmsl-lsp
-
       - name: Package extension
         env:
           VERSION: ${{ steps.versions.outputs.extension_version }}
@@ -93,7 +105,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: vsix
-          path: "*.vsix"
+          path: ymmsl-language-support-*.vsix
 
       - name: Publish extension release
         if: ${{ startsWith(github.ref, 'refs/tags/') }}
