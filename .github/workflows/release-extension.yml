@@ -44,10 +44,13 @@ jobs:
             echo "No server release specified, using latest released server"
 
             server_tag="$(gh release list \
-              --pattern 'server-v*' \
-              --limit 1 \
-              --json tagName \
-              --jq '.[0].tagName')"
+            --limit 100 \
+            --json tagName \
+            --jq '[.[] | select(.tagName | startswith("server-v"))] | first | .tagName')"
+
+          if [[ -z "$server_tag" || "$server_tag" == "null" ]]; then
+            echo "No server-v releases found"
+            exit 1
           fi
 
           test -n "$server_tag"
