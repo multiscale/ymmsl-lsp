@@ -1,0 +1,251 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - release-test
+      - 'debug/**'
+  pull_request:
+    branches:
+      - main
+      - release-test
+      - 'debug/**'
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-linux-x64:
+    name: Build Linux x64
+    runs-on: ubuntu-latest
+
+    container:
+      image: rockylinux:9
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: |
+          chmod +x scripts/build_linux.sh
+          bash scripts/build_linux.sh
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-x64
+          path: artifacts/linux-x64/ymmsl-lsp
+
+  test-extension-linux:
+    name: Test (${{ matrix.image }})
+    needs: build-linux-x64
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - debian:12
+          - debian:13
+          - ubuntu:22.04
+          - ubuntu:24.04
+          - rockylinux:9
+          - fedora:42
+
+    container:
+      image: ${{ matrix.image }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-x64
+          path: artifacts/linux-x64
+
+      - name: Install dependencies
+        run: |
+          if command -v apt-get >/dev/null; then
+            apt-get update
+            apt-get install -y python3 python3-pip bash binutils
+          elif command -v dnf >/dev/null; then
+            dnf install -y python3 python3-pip bash binutils
+          fi
+
+          python3 --version
+          ldd --version || true
+
+      - name: Run tests
+        run: |
+          chmod +x scripts/test_launcher.sh
+          bash scripts/test_launcher.sh
+
+  package-extension:
+    name: Package VSIX
+    needs:
+      - build-linux-x64
+      - test-extension-linux
+
+    runs-on: ubuntu-latest
+
+    container:
+      image: node:22
+
+    if: |
+      github.ref == 'refs/heads/main' ||
+      github.ref == 'refs/heads/release-test' ||
+      startsWith(github.ref, 'refs/heads/debug/')
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-x64
+          path: artifacts/linux-x64
+
+      - name: Package extension
+        run: |
+          chmod +x scripts/package_vsix.sh
+          bash scripts/package_vsix.sh
+
+      - name: Upload VSIX
+        uses: actions/upload-artifact@v4
+        with:
+          name: ymmsl-language-support
+          path: "*.vsix"
+          retention-days: 90
+
+  release-server:
+    name: Release Server
+    needs:
+      - build-linux-x64
+      - test-extension-linux
+
+    if: |
+      github.event_name == 'push' &&
+      (
+        github.ref == 'refs/heads/main' ||
+        github.ref == 'refs/heads/release-test'
+      )
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download server artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-x64
+          path: artifacts/linux-x64
+
+      - name: Read server version
+        id: version
+        run: |
+          SERVER_VERSION=$(python3 - <<'PY'
+          import tomllib
+          with open("server/pyproject.toml", "rb") as f:
+              print(tomllib.load(f)["project"]["version"])
+          PY
+          )
+          echo "server_version=$SERVER_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Determine tag
+        id: tag
+        run: |
+          if [ "${GITHUB_REF}" = "refs/heads/release-test" ]; then
+            echo "tag=testing-server-v${{ steps.version.outputs.server_version }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=server-v${{ steps.version.outputs.server_version }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check release
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.tag.outputs.tag }}"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create release
+        if: steps.check.outputs.release == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.tag }}
+          generate_release_notes: true
+          files: artifacts/linux-x64/ymmsl-lsp
+
+  release-extension:
+    name: Release Extension
+    needs:
+      - package-extension
+
+    if: |
+      github.event_name == 'push' &&
+      (
+        github.ref == 'refs/heads/main' ||
+        github.ref == 'refs/heads/release-test'
+      )
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download VSIX
+        uses: actions/download-artifact@v4
+        with:
+          name: ymmsl-language-support
+          path: release-assets
+
+      - name: Read extension version
+        id: version
+        run: |
+          VERSION=$(jq -r .version package.json)
+          echo "extension_version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Determine tag
+        id: tag
+        run: |
+          if [ "${GITHUB_REF}" = "refs/heads/release-test" ]; then
+            echo "tag=testing-extension-v${{ steps.version.outputs.extension_version }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=extension-v${{ steps.version.outputs.extension_version }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check release
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.tag.outputs.tag }}"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create release
+        if: steps.check.outputs.release == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.tag }}
+          generate_release_notes: true
+          files: release-assets/*.vsix

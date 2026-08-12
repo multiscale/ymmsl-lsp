@@ -1,6 +1,6 @@
 # YMMSL Language Support
 
-[Download the latest VS Code extension (.vsix)](https://gitlab.eufus.psnc.pl/g2kgustaff/ymmsl_ls/-/jobs/artifacts/main/raw/ymmsl-language-support.vsix?job=build_vsix)
+[Download the latest VS Code extension (.vsix)](https://github.com/multiscale/ymmsl-lsp/releases/latest)
 
 [VS Code installation tutorial](https://www.youtube.com/watch?v=nlHnlmtvjF4)
 
@@ -14,7 +14,7 @@ The server enables IDEs and editors such as VS Code, Emacs, and Neovim to provid
 
 On Linux, you can download the latest prebuilt executable:
 
-https://gitlab.eufus.psnc.pl/g2kgustaff/ymmsl_ls/-/jobs/artifacts/main/raw/artifacts/linux-x64/ymmsl-lsp?job=build:linux-x64
+https://github.com/multiscale/ymmsl-lsp/releases?q=server-
 
 Place the executable under `bin/` in the repository root.
 
@@ -29,7 +29,11 @@ If you use the VS Code extension, the executable is already bundled and ready to
 If you are not using the VS Code extension, install the server manually:
 
 ```bash
-pip install server
+Download the wheel from a `server-vX.Y.Z` release, then install it with pip:
+
+```bash
+pip install ymmsl_lsp-X.Y.Z-py3-none-any.whl
+```
 ```
 
 This installs the `ymmsl-lsp` executable into your virtual environment's `bin/` directory.
@@ -63,9 +67,9 @@ editors/generated/
 
 ## Visual Studio Code
 
-Download the extension:
+Download the extension from the [latest GitHub release](https://github.com/multiscale/ymmsl-lsp/releases/latest).
 
-https://gitlab.eufus.psnc.pl/g2kgustaff/ymmsl_ls/-/jobs/artifacts/main/raw/ymmsl-language-support.vsix?job=build_vsix
+The VS Code extension and the Python language server are released separately. Extension releases are tagged `extension-vX.Y.Z`; server releases are tagged `server-vX.Y.Z`. Every server release also publishes a new extension release containing that server version.
 
 Installation tutorial:
 

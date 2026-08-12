@@ -19,11 +19,14 @@ from pygls.lsp.server import LanguageServer
 from .linter import validate_text_helper
 from typing import Literal
 import tomllib
+from importlib.metadata import version, PackageNotFoundError
 
-pyproject = Path(__file__).parent.parent / "pyproject.toml"
-with pyproject.open("rb") as f:
-    version = str(tomllib.load(f)["project"]["version"])
-server = LanguageServer("ymmsl-language-server", version)
+try:
+    VERSION = version("ymmsl-lsp")
+except PackageNotFoundError:
+    VERSION = "unknown"
+
+server = LanguageServer("ymmsl-language-server", VERSION)
 
 
 def uri_to_path(uri: str) -> Path:

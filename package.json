@@ -1,6 +1,6 @@
 {
     "name": "ymmsl-language-support",
-    "repository": "https://gitlab.eufus.psnc.pl/g2kgustaff/ymmsl_ls",
+    "repository": "https://github.com/multiscale/ymmsl-lsp",
     "license": "EUPL-1.2",
     "displayName": "YMMSL",
     "description": "Language support, syntax highlighting, validation, and quick fixes for YMMSL.",
@@ -11,6 +11,7 @@
         "scripts/**",
         "server/**",
         "vscode/**",
+        "node_modules/**",
         "README.md",
         "LICENSE"
     ],

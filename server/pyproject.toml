@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "ymmsl_ls"
+name = "ymmsl_lsp"
 license = "EUPL-1.2"
 version = "0.0.2"
 description = "YMMSL linter and LSP server"
@@ -18,7 +18,7 @@ dependencies = [
 ]
 
 [project.scripts]
-ymmsl-language-server = "ymmsl_ls.main:main"
+ymmsl-language-server = "ymmsl_lsp.main:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["ymmsl_ls"]
+packages = ["ymmsl_lsp"]

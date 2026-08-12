@@ -10,4 +10,5 @@ test -x bin/linux-x64/ymmsl-lsp
 npm ci --no-audit --no-fund
 npm run compile
 
-npx vsce package
+VERSION="${VERSION:-$(node -p "require('./package.json').version")}"
+npx vsce package "$VERSION" --out "ymmsl-language-support-${VERSION}.vsix"
