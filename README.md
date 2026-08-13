@@ -24,25 +24,16 @@ Place the executable under `bin/` in the repository root.
 
 If you use the VS Code extension, the executable is already bundled and ready to use.
 
-## Installing with pip
+## Installing with pip, pipx, or uv
 
-If you are not using the VS Code extension, install the server manually:
+You can directly install from this repository, or from [PyPi](https://pypi.org/project/ymmsl-lsp/).
 
-```bash
-Download the wheel from a `server-vX.Y.Z` release, then install it with pip:
+As this is a tool it is recommended to use either ´uv tool´ or ´pipx´, after which you will find the executable ymmsl-language-server in /path/to/venv/bin and or have it exposed in your shell. 
 
-```bash
-pip install ymmsl_lsp-X.Y.Z-py3-none-any.whl
-```
-```
-
-This installs the `ymmsl-lsp` executable into your virtual environment's `bin/` directory.
-
-Expose its location through the `YMMSL_LSP_PATH` environment variable:
-
-```bash
-export YMMSL_LSP_PATH=/path/to/venv/bin/ymmsl-lsp
-```
+For example, you could use
+´´´
+uv tool install ymmsl-lsp
+´´´
 
 # Usage
 
@@ -76,6 +67,11 @@ Installation tutorial:
 https://www.youtube.com/watch?v=nlHnlmtvjF4
 
 The extension bundles the LSP server and should work out of the box.
+
+If not, you need to install it yourself and set the environment variable ´YMMSL_LSP_PATH´
+```bash
+export YMMSL_LSP_PATH=/path/to/venv/bin/ymmsl-language-server
+```
 
 ## Emacs
 

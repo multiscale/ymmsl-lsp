@@ -27,7 +27,7 @@ export PYTHON=python3.11
 
 $PYTHON -m pip install --upgrade pip
 $PYTHON -m pip install "Nuitka==4.1.3"
-$PYTHON -m pip install -e server/
+$PYTHON -m pip install -e ./
 
 mkdir -p artifacts/linux-x64
 
