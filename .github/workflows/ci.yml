@@ -152,7 +152,7 @@ jobs:
         run: |
           SERVER_VERSION=$(python3 - <<'PY'
           import tomllib
-          with open("server/pyproject.toml", "rb") as f:
+          with open("pyproject.toml", "rb") as f:
               print(tomllib.load(f)["project"]["version"])
           PY
           )
