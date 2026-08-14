@@ -9,7 +9,7 @@
     "files": [
         "bin/**",
         "scripts/**",
-        "server/**",
+        "ymmsl_lsp/**",
         "vscode/**",
         "node_modules/**",
         "README.md",
