@@ -68,7 +68,7 @@ jobs:
 
           pip install dist/*.whl
 
-          which ymmsl-language-server
+          command -v ymmsl-language-server
 
       - name: Test installed package
         run: |
