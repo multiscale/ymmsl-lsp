@@ -38,6 +38,47 @@ jobs:
           name: linux-x64
           path: artifacts/linux-x64/ymmsl-lsp
 
+  test-python-package:
+    name: Test Python package
+    runs-on: ubuntu-latest
+
+    container:
+      image: rockylinux:9
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          dnf install -y \
+            python3.11 \
+            python3.11-pip
+
+          python3.11 -m pip install --upgrade pip uv
+
+      - name: Build distribution
+        run: |
+          uv build
+
+      - name: Install wheel in clean venv
+        run: |
+          python3.11 -m venv testenv
+
+          source testenv/bin/activate
+
+          pip install dist/*.whl
+
+          which ymmsl-language-server
+
+      - name: Test installed package
+        run: |
+          source testenv/bin/activate
+
+          python -m pip show -f ymmsl-lsp
+
+          python tests/test_lsp_startup.py \
+            "$(which ymmsl-language-server)"
+
   test-extension-linux:
     name: Test (${{ matrix.image }})
     needs: build-linux-x64
@@ -88,6 +129,7 @@ jobs:
     needs:
       - build-linux-x64
       - test-extension-linux
+      - test-python-package
 
     runs-on: ubuntu-latest
 
@@ -125,6 +167,7 @@ jobs:
     needs:
       - build-linux-x64
       - test-extension-linux
+      - test-python-package
 
     if: |
       github.event_name == 'push' &&

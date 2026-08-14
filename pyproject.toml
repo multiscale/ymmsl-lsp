@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "ymmsl-lsp"
 license = "EUPL-1.2"
-version = "0.0.3"
+version = "0.0.5"
 description = "YMMSL linter and LSP server"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -21,4 +21,4 @@ dependencies = [
 ymmsl-language-server = "server.ymmsl_lsp.main:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["ymmsl_lsp"]
+packages = ["server.ymmsl_lsp"]
