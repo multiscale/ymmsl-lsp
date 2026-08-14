@@ -36,7 +36,7 @@ $PYTHON -m nuitka \
     --onefile \
     --output-dir=artifacts/linux-x64 \
     --output-filename=ymmsl-lsp \
-    server/run_lsp.py
+    ymmsl-lsp/main.py
 
 echo "=== Verify artifact ==="
 test -x artifacts/linux-x64/ymmsl-lsp
