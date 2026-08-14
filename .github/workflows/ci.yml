@@ -77,7 +77,7 @@ jobs:
           python -m pip show -f ymmsl-lsp
 
           python tests/test_lsp_startup.py \
-            "$(which ymmsl-language-server)"
+            "$(command -v ymmsl-language-server)"
 
   test-extension-linux:
     name: Test (${{ matrix.image }})
