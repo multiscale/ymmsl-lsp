@@ -42,42 +42,45 @@ jobs:
     name: Test Python package
     runs-on: ubuntu-latest
 
-    container:
-      image: rockylinux:9
-
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install dependencies
-        run: |
-          dnf install -y \
-            python3.11 \
-            python3.11-pip
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
 
-          python3.11 -m pip install --upgrade pip uv
+      - name: Install build tooling
+        run: |
+          python -m pip install --upgrade pip uv
 
       - name: Build distribution
         run: |
           uv build
 
-      - name: Install wheel in clean venv
+      - name: Test wheel
         run: |
-          python3.11 -m venv testenv
+          python -m venv testenv
 
-          source testenv/bin/activate
+          . testenv/bin/activate
 
-          pip install dist/*.whl
-
-          command -v ymmsl-language-server
-
-      - name: Test installed package
-        run: |
-          source testenv/bin/activate
+          pip install --no-cache-dir dist/*.whl
 
           python -m pip show -f ymmsl-lsp
 
+          cat "$(command -v ymmsl-language-server)"
+
+          python -c "
+          import ymmsl_lsp
+          print(ymmsl_lsp.__file__)
+          "
+
           python tests/test_lsp_startup.py \
-            "$(command -v ymmsl-language-server)"
+            "$(command -v ymmsl-language-server)" | tee lsp-test.log
+
+          grep -F \
+            "PASS: LSP initialize/shutdown cycle completed successfully" \
+            lsp-test.log
 
   test-extension-linux:
     name: Test (${{ matrix.image }})

@@ -18,7 +18,7 @@ dependencies = [
 ]
 
 [project.scripts]
-ymmsl-language-server = "server.ymmsl_lsp.main:main"
+ymmsl-language-server = "ymmsl_lsp.main:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["server.ymmsl_lsp"]
+packages = ["ymmsl_lsp"]
